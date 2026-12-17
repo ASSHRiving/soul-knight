@@ -278,42 +278,40 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 24px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: var(--glass-shadow), var(--glass-sheen);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #f9e4b7;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+  padding: 2px 6px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff3d1;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.96),
+    0 4px 16px rgba(0, 0, 0, 0.85);
   white-space: nowrap;
 }
 
-/* Lobby "Pick Your Hero" Floating Obsidian-Glass Pill */
+/* Lobby "Pick Your Hero" Floating Borderless Subtitle */
 #lobby-select-banner {
   display: none;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 22px;
-  background: linear-gradient(135deg, rgba(42, 31, 14, 0.88), rgba(16, 20, 34, 0.90));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(245, 185, 66, 0.58);
-  border-radius: var(--radius-pill);
-  box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.56),
-    0 0 22px rgba(245, 185, 66, 0.24),
-    inset 0 1px 0 rgba(255, 232, 150, 0.28);
-  font-size: 15px;
+  padding: 2px 6px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 17px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #fef08a;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.05em;
+  color: #fde68a;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.98),
+    0 4px 18px rgba(0, 0, 0, 0.90),
+    0 0 22px rgba(245, 185, 66, 0.45);
   white-space: nowrap;
   pointer-events: none;
   animation: lobbyBannerPulse 2.1s ease-in-out infinite;
@@ -326,18 +324,12 @@ button:focus-visible {
 
 @keyframes lobbyBannerPulse {
   0%, 100% {
-    transform: translateY(0) scale(1);
-    box-shadow:
-      0 10px 26px rgba(0, 0, 0, 0.56),
-      0 0 18px rgba(245, 185, 66, 0.22),
-      inset 0 1px 0 rgba(255, 232, 150, 0.25);
+    transform: translateY(0);
+    opacity: 0.92;
   }
   50% {
-    transform: translateY(-2px) scale(1.02);
-    box-shadow:
-      0 12px 30px rgba(0, 0, 0, 0.62),
-      0 0 28px rgba(245, 185, 66, 0.44),
-      inset 0 1px 0 rgba(255, 232, 150, 0.42);
+    transform: translateY(-2px);
+    opacity: 1;
   }
 }
 

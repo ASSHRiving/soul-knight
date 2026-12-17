@@ -263,7 +263,7 @@
       dom.hudTL.style.display = 'flex';
       dom.hudBot.style.display = 'flex';
       dom.buffsRow.style.display = 'flex';
-      dom.stageBadge.textContent = '🏰 騎士客廳 · 靠近上方地牢大門按 F 進入';
+      dom.stageBadge.textContent = '🏰 騎士客廳';
       AUDIO.play('skill');
       VFX.spawnParticles(player.x, player.y, player.def.color, 18, 120);
       showToast(`⚔️ 已選擇【${player.def.name}】！靠近上方地牢大門按 F 進入地牢`, 2.4);
@@ -1685,15 +1685,22 @@
     updatePickups(dt);
     VFX.update(dt);
 
-    // Smooth camera follow (clamped inside Lobby so zero black borders appear; subtle aim look-ahead in dungeon)
+    // Smooth camera follow (dead-zone edge pan in Lobby so center stays calm while top/side edges gain breathing room)
     const camFollow = 1 - Math.exp(-10 * dt);
     if (gameState === 'LOBBY' && world && world.isLobby) {
-      const target = clampLobbyCamera(player.x, player.y);
-      cam.x += (target.x - cam.x) * camFollow;
-      cam.y += (target.y - cam.y) * camFollow;
-      const clamped = clampLobbyCamera(cam.x, cam.y);
-      cam.x = clamped.x;
-      cam.y = clamped.y;
+      const cx = world.width * 0.5;
+      const cy = world.height * 0.5;
+      const dx = player.x - cx;
+      const dy = player.y - cy;
+      const deadX = 115;
+      const deadY = 64;
+      const overX = Math.abs(dx) > deadX ? Math.sign(dx) * (Math.abs(dx) - deadX) : 0;
+      const overY = Math.abs(dy) > deadY ? Math.sign(dy) * (Math.abs(dy) - deadY) : 0;
+      const targetX = cx + clamp(overX * 0.85, -90, 90);
+      const targetY = cy + clamp(overY * 0.95, -76, 56);
+      const lobbyFollow = 1 - Math.exp(-7 * dt);
+      cam.x += (targetX - cam.x) * lobbyFollow;
+      cam.y += (targetY - cam.y) * lobbyFollow;
     } else {
       const lookDist = gameState === 'PLAYING' ? Math.min(22, dist(player.x, player.y, mouse.worldX, mouse.worldY) * 0.1) : 0;
       const targetCamX = player.x + Math.cos(player.aimAngle) * lookDist;
@@ -2631,54 +2638,42 @@
   }
 
   function drawWorldInteractTooltip(c, tx, ty, text) {
-    const bob = Math.sin(globalTime * 4.5) * 1.6;
+    const bob = Math.sin(globalTime * 4.5) * 1.5;
     const py = ty + bob;
     c.save();
-    c.font = 'bold 10.5px sans-serif';
+    c.font = 'bold 11px sans-serif';
     const labelW = c.measureText(text).width;
     const badgeW = 16;
-    const padX = 7;
     const gap = 5;
-    const boxW = Math.max(48, padX * 2 + badgeW + gap + labelW);
-    const boxH = 22;
-    const bx = tx - boxW / 2;
-    const by = py - boxH;
+    const totalW = badgeW + gap + labelW;
+    const startX = tx - totalW / 2;
+    const centerY = py - 9;
 
-    // Dark Soul Knight panel with gold border
-    c.fillStyle = 'rgba(12, 18, 30, 0.94)';
-    c.strokeStyle = '#f59e0b';
-    c.lineWidth = 1.6;
-    drawRoundedRectPath(c, bx, by, boxW, boxH, 5);
-    c.fill();
-    c.stroke();
-
-    // Small downward pointer
-    c.fillStyle = '#f59e0b';
-    c.beginPath();
-    c.moveTo(tx - 4, by + boxH);
-    c.lineTo(tx + 4, by + boxH);
-    c.lineTo(tx, by + boxH + 4);
-    c.closePath();
-    c.fill();
-
-    // Crisp [E] golden keycap badge
-    const kx = bx + padX;
-    const ky = by + 3.5;
+    // Borderless floating [F] keycap + outlined text (no outer card frame)
+    c.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    c.shadowBlur = 4;
+    c.shadowOffsetY = 1;
     c.fillStyle = '#facc15';
-    drawRoundedRectPath(c, kx, ky, badgeW, 15, 3);
+    drawRoundedRectPath(c, startX, centerY - 7.5, badgeW, 15, 3.5);
     c.fill();
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+
     c.fillStyle = '#0f172a';
     c.font = '900 10px sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('F', kx + badgeW / 2, ky + 8);
+    c.fillText('F', startX + badgeW / 2, centerY + 0.5);
 
-    // Short label text
-    c.fillStyle = '#f8fafc';
-    c.font = 'bold 10.5px sans-serif';
+    c.font = 'bold 11px sans-serif';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
-    c.fillText(text, kx + badgeW + gap, by + boxH / 2 + 0.5);
+    c.lineWidth = 3.2;
+    c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(5, 8, 16, 0.92)';
+    c.strokeText(text, startX + badgeW + gap, centerY + 0.5);
+    c.fillStyle = '#fff8eb';
+    c.fillText(text, startX + badgeW + gap, centerY + 0.5);
     c.restore();
   }
 
@@ -2903,8 +2898,8 @@
 
   function updateCameraZoom() {
     if (gameState === 'LOBBY' && world && world.isLobby) {
-      // Fit the entire 640x416 Living Room cleanly inside the screen for a full-room overview
-      cam.zoom = Math.min(canvas.width / (world.width + 32), canvas.height / (world.height + 48));
+      // Fit the entire 640x416 Living Room cleanly inside the screen with breathing room for dead-zone edge panning
+      cam.zoom = Math.min(canvas.width / (world.width + 32), canvas.height / (world.height + 56));
       cam.x = world.width * 0.5;
       cam.y = world.height * 0.5;
     } else {
