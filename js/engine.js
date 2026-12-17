@@ -629,49 +629,65 @@
       }
     } else if (w.type === 'laser') {
       const maxRange = w.range || 480;
-      const hitObsSet = new Set();
-      let ex = mx, ey = my;
-      for (let d = 0; d < maxRange; d += 8) {
-        const tx = mx + Math.cos(angle) * d;
-        const ty = my + Math.sin(angle) * d;
-        if (!world.isWalkable(tx, ty, 2, false)) break;
-        let blocked = false;
-        if (world && Array.isArray(world.obstacles)) {
-          for (const o of world.obstacles) {
-            if (!o || o.destroyed) continue;
-            const ox = o.x - o.w / 2;
-            const oy = o.y - o.h / 2;
-            if (tx >= ox && tx <= ox + o.w && ty >= oy && ty <= oy + o.h) {
-              if (!o.destructible && o.solid) {
-                ex = tx; ey = ty;
-                blocked = true;
-                break;
-              }
-              if (o.destructible && !hitObsSet.has(o)) {
-                hitObsSet.add(o);
-                damageObstacle(o, w.dmg + dmgBonus, tx, ty);
+      const beams = Math.max(1, Math.min(3, w.multiLaser || 1));
+      const beamSpread = beams > 1 ? (w.spread || 0.22) : 0;
+      const mfLaser = isDualCopy ? muzzleFlashDual : muzzleFlash;
+      mfLaser.timer = 0.055; mfLaser.x = mx; mfLaser.y = my; mfLaser.angle = angle; mfLaser.color = w.color || '#7dd3fc';
+      for (let bi = 0; bi < beams; bi++) {
+        const bAngle = beams > 1 ? (angle - beamSpread / 2 + (beamSpread / (beams - 1)) * bi) : angle;
+        const hitObsSet = new Set();
+        let ex = mx, ey = my;
+        for (let d = 0; d < maxRange; d += 8) {
+          const tx = mx + Math.cos(bAngle) * d;
+          const ty = my + Math.sin(bAngle) * d;
+          if (!world.isWalkable(tx, ty, 2, false)) break;
+          let blocked = false;
+          if (world && Array.isArray(world.obstacles)) {
+            for (const o of world.obstacles) {
+              if (!o || o.destroyed) continue;
+              const ox = o.x - o.w / 2;
+              const oy = o.y - o.h / 2;
+              if (tx >= ox && tx <= ox + o.w && ty >= oy && ty <= oy + o.h) {
+                if (!o.destructible && o.solid) {
+                  ex = tx; ey = ty;
+                  blocked = true;
+                  break;
+                }
+                if (o.destructible && !hitObsSet.has(o)) {
+                  hitObsSet.add(o);
+                  damageObstacle(o, w.dmg + dmgBonus, tx, ty);
+                }
               }
             }
           }
+          if (blocked) break;
+          ex = tx; ey = ty;
         }
-        if (blocked) break;
-        ex = tx; ey = ty;
-      }
-      VFX.addLaser(mx, my, ex, ey, w.color, (w.width || 8) * (berserk ? 1.3 : 1));
-      const mfLaser = isDualCopy ? muzzleFlashDual : muzzleFlash;
-      mfLaser.timer = 0.055; mfLaser.x = mx; mfLaser.y = my; mfLaser.angle = angle; mfLaser.color = w.color || '#7dd3fc';
-      for (const e of enemies.slice()) {
-        if (pointToSegmentDist(e.x, e.y, mx, my, ex, ey) <= e.r + (w.width || 8) * 0.55) {
-          const isCrit = Math.random() < critChance;
-          damageEnemy(e, (w.dmg + dmgBonus) * (isCrit ? 2 : 1), isCrit, w, angle, 55);
+        VFX.addLaser(mx, my, ex, ey, w.color, (w.width || 8) * (berserk ? 1.3 : 1));
+        if (w.scorch && typeof VFX.addDecal === 'function') {
+          VFX.addDecal(ex, ey, 'scorch', 14);
+        }
+        for (const e of enemies.slice()) {
+          if (pointToSegmentDist(e.x, e.y, mx, my, ex, ey) <= e.r + (w.width || 8) * 0.55) {
+            const isCrit = Math.random() < critChance;
+            damageEnemy(e, (w.dmg + dmgBonus) * (isCrit ? 2 : 1), isCrit, w, bAngle, 55);
+          }
         }
       }
     } else {
       const mfGun = isDualCopy ? muzzleFlashDual : muzzleFlash;
-      mfGun.timer = 0.055; mfGun.x = mx; mfGun.y = my; mfGun.angle = angle; mfGun.color = '#fff3a1';
+      mfGun.timer = 0.055; mfGun.x = mx; mfGun.y = my; mfGun.angle = angle; mfGun.color = w.color || '#fff3a1';
       if (w.type === 'gun' || w.type === 'shotgun') VFX.spawnShell(player.x + perpX * barrelLat * 0.5, player.y + perpY * barrelLat * 0.5, angle);
       let count = w.count || 1;
       if ((w.type === 'shotgun' || w.type === 'magic') && hasBuff('extra_shot')) count += 2;
+      const inferredShape = w.bulletShape || (
+        w.type === 'bow' ? 'arrow' :
+        w.explosive ? 'missile' :
+        w.freeze ? 'ice' :
+        w.burn ? 'flame' :
+        w.chainLightning ? 'bolt' :
+        w.type === 'magic' ? 'orb' : null
+      );
       for (let i = 0; i < count; i++) {
         let a = angle;
         if (w.radial) {
@@ -683,15 +699,28 @@
           a = angle + (Math.random() - 0.5) * (w.spread || 0.04);
         }
         const isCrit = Math.random() < critChance;
+        const spd = w.speed || 540;
         bullets.push({
           fromPlayer: true, x: mx, y: my,
-          vx: Math.cos(a) * (w.speed || 540), vy: Math.sin(a) * (w.speed || 540),
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
           r: (w.size || 4) * (berserk ? 1.35 : 1),
           dmg: (w.dmg + dmgBonus) * (isCrit ? 2 : 1),
-          crit: isCrit, color: w.color || '#fde047', life: 1.7,
-          pierce: Boolean(w.pierce || (isCrit && hasBuff('crit_pierce'))),
+          crit: isCrit, color: w.color || '#fde047',
+          life: w.boomerang ? 2.4 : 1.7,
+          pierce: Boolean(w.pierce || w.boomerang || (isCrit && hasBuff('crit_pierce'))),
           homing: Boolean(w.homing), explosive: Boolean(w.explosive),
           burn: Boolean(w.burn), freeze: Boolean(w.freeze), poison: Boolean(w.poison),
+          chainLightning: w.chainLightning || 0,
+          splitOnHit: w.splitOnHit || 0,
+          boomerang: Boolean(w.boomerang),
+          waveMotion: Boolean(w.waveMotion),
+          lifesteal: Boolean(w.lifesteal),
+          scorch: Boolean(w.scorch),
+          shape: inferredShape,
+          baseAngle: a,
+          baseSpeed: spd,
+          age: 0,
+          returning: false,
           bounces: hasBuff('bounce') ? 1 : 0, hitIds: new Set()
         });
       }
@@ -777,9 +806,54 @@
     if (isCrit && hitstop < 0.032) hitstop = 0.032;
     VFX.addFloatText(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 6, isCrit ? `${dmg}!` : `${dmg}`, isCrit ? '#fde047' : '#ffffff', isCrit);
     if (src) {
-      if (src.freeze && Math.random() < (isCrit ? 0.65 : 0.28)) { e.freeze = Math.max(e.freeze, 1.8); AUDIO.play('freeze'); }
-      if (src.burn && Math.random() < 0.5) e.burn = Math.max(e.burn, 3.0);
-      if (src.poison) e.poison = Math.max(e.poison, 3.5);
+      if (src.freeze && Math.random() < (isCrit ? 0.65 : 0.28)) {
+        e.freeze = Math.max(e.freeze, 1.8);
+        AUDIO.play('freeze');
+        if (typeof VFX.addDecal === 'function') VFX.addDecal(e.x, e.y, 'ice', 18);
+      }
+      if (src.burn && Math.random() < 0.5) {
+        e.burn = Math.max(e.burn, 3.0);
+        if (typeof VFX.addDecal === 'function') VFX.addDecal(e.x, e.y, 'scorch', 15);
+      }
+      if (src.poison) {
+        e.poison = Math.max(e.poison, 3.5);
+        if (typeof VFX.addDecal === 'function') VFX.addDecal(e.x, e.y, 'poison', 17);
+      }
+      if (src.lifesteal && player && player.hp < player.maxHp) {
+        const nowLs = globalTime;
+        const lsCd = (player._lastLifesteal || -99);
+        if (nowLs - lsCd >= 1.5 && ((e.hp <= 0 && Math.random() < 0.18) || (isCrit && Math.random() < 0.10))) {
+          player._lastLifesteal = nowLs;
+          player.hp = Math.min(player.maxHp, player.hp + 1);
+          VFX.addFloatText(player.x, player.y - 24, '+1 HP', '#4ade80', false);
+          VFX.spawnParticles(player.x, player.y, '#f43f5e', 8, 80);
+          updateHUD();
+        }
+      }
+      if (src.chainLightning > 0 && !src._isChain) {
+        let hops = Math.min(4, src.chainLightning);
+        let cur = e;
+        const visited = new Set([e]);
+        const chainDmg = Math.max(1, Math.round(dmg * 0.6));
+        if (typeof AUDIO.play === 'function') AUDIO.play('lightning');
+        while (hops > 0 && cur) {
+          let nextE = null;
+          let bestD = 190;
+          for (const cand of enemies) {
+            if (!cand || cand.hp <= 0 || visited.has(cand)) continue;
+            const d = dist(cur.x, cur.y, cand.x, cand.y);
+            if (d < bestD) { bestD = d; nextE = cand; }
+          }
+          if (!nextE) break;
+          visited.add(nextE);
+          if (typeof VFX.addLightning === 'function') {
+            VFX.addLightning(cur.x, cur.y, nextE.x, nextE.y, src.color || '#67e8f9', 3.4);
+          }
+          damageEnemy(nextE, chainDmg, false, { _isChain: true, color: src.color }, undefined, 45);
+          cur = nextE;
+          hops--;
+        }
+      }
     }
     if (e.hp > 0) {
       let ang = kbAngle;
@@ -996,8 +1070,10 @@
     const rad = radius * (resolved === 'enemies' && hasBuff('fire_immune') ? 1.25 : 1);
     AUDIO.play('explosion');
     addShake(9, 0.24);
-    VFX.spawnParticles(x, y, '#fb923c', 24, 180);
+    VFX.spawnParticles(x, y, '#fb923c', 28, 210);
     VFX.addShockwave(x, y, rad, '#f97316');
+    VFX.addShockwave(x, y, rad * 0.62, '#fde047');
+    if (typeof VFX.addDecal === 'function') VFX.addDecal(x, y, 'scorch', rad * 0.72);
     if (resolved === 'enemies' || resolved === 'both') {
       for (const e of enemies.slice()) {
         if (!e || e.hp <= 0) continue;
@@ -1983,6 +2059,36 @@
         }
       }
 
+      b.age = (b.age || 0) + dt;
+
+      if (b.fromPlayer && b.boomerang && player) {
+        if (!b.returning && b.age >= 0.42) {
+          b.returning = true;
+          if (b.hitIds) b.hitIds.clear();
+          if (typeof AUDIO.play === 'function') AUDIO.play('boomerang');
+        }
+        if (b.returning) {
+          const toP = Math.atan2(player.y - b.y, player.x - b.x);
+          const retSpd = Math.max(360, (b.baseSpeed || 460) * 1.15);
+          b.vx = Math.cos(toP) * retSpd;
+          b.vy = Math.sin(toP) * retSpd;
+          if (dist(b.x, b.y, player.x, player.y) < player.r + 16) {
+            bullets.splice(i, 1);
+            continue;
+          }
+        } else {
+          b.vx *= Math.max(0, 1 - 1.6 * dt);
+          b.vy *= Math.max(0, 1 - 1.6 * dt);
+        }
+      }
+
+      if (b.fromPlayer && b.waveMotion && !b.returning) {
+        const waveSpd = b.baseSpeed || Math.hypot(b.vx, b.vy);
+        const wAng = (b.baseAngle !== undefined ? b.baseAngle : Math.atan2(b.vy, b.vx)) + Math.sin(b.age * 16) * 0.48;
+        b.vx = Math.cos(wAng) * waveSpd;
+        b.vy = Math.sin(wAng) * waveSpd;
+      }
+
       const nx = b.x + b.vx * dt;
       const ny = b.y + b.vy * dt;
 
@@ -1999,6 +2105,11 @@
 
       if (hitObs || !world.isWalkable(nx, ny, b.r, true)) {
         if (b.explosive) { triggerExplosion(b.x, b.y, 70, b.dmg, b.fromPlayer); bullets.splice(i, 1); continue; }
+        if (b.boomerang && !b.returning) {
+          b.returning = true;
+          if (b.hitIds) b.hitIds.clear();
+          continue;
+        }
         if (b.bounces > 0) {
           b.bounces--;
           if (!world.isWalkable(nx, b.y, b.r, false)) b.vx = -b.vx; else b.vy = -b.vy;
@@ -2018,6 +2129,26 @@
           if (dist(b.x, b.y, e.x, e.y) <= b.r + e.r) {
             if (b.explosive) { triggerExplosion(b.x, b.y, 72, b.dmg, true); remove = true; break; }
             damageEnemy(e, b.dmg, b.crit, b);
+            if (b.splitOnHit > 0) {
+              const sc = Math.min(5, Math.max(2, b.splitOnHit));
+              const shardSpd = Math.max(320, (b.baseSpeed || 460) * 0.85);
+              for (let si = 0; si < sc; si++) {
+                const sa = Math.atan2(b.vy, b.vx) + (si / sc) * Math.PI * 2 + 0.35;
+                const shHit = new Set([e]);
+                bullets.push({
+                  fromPlayer: true, x: b.x, y: b.y,
+                  vx: Math.cos(sa) * shardSpd, vy: Math.sin(sa) * shardSpd,
+                  r: Math.max(2.6, b.r * 0.72),
+                  dmg: Math.max(1, Math.round(b.dmg * 0.45)),
+                  crit: false, color: b.color, life: 0.45,
+                  pierce: false, homing: false, explosive: false,
+                  burn: b.burn, freeze: b.freeze, poison: b.poison,
+                  splitOnHit: 0, chainLightning: 0,
+                  shape: 'star', age: 0, bounces: 0, hitIds: shHit
+                });
+              }
+              b.splitOnHit = 0;
+            }
             if (b.pierce) { if (b.hitIds) b.hitIds.add(e); } else { remove = true; break; }
           }
         }
@@ -2489,28 +2620,139 @@
       }
     }
 
-    // Bullets with zero-allocation tapered motion trails
+    // Bullets with additive tapered motion trails & distinct weapon shapes
     for (const b of bullets) {
       const spd = Math.hypot(b.vx, b.vy);
+      const ang = spd > 1 ? Math.atan2(b.vy, b.vx) : 0;
       if (spd > 20) {
-        const len = Math.min(20, spd * 0.042);
+        const len = Math.min(26, spd * 0.048);
         const nx = b.vx / spd, ny = b.vy / spd;
-        const bw = Math.max(2, b.r * 1.35);
-        ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = b.color;
-        ctx.globalAlpha = 0.25; ctx.lineWidth = bw * 0.45;
-        ctx.beginPath(); ctx.moveTo(b.x - nx * len, b.y - ny * len); ctx.lineTo(b.x - nx * len * 0.45, b.y - ny * len * 0.45); ctx.stroke();
-        ctx.globalAlpha = 0.58; ctx.lineWidth = bw * 0.85;
-        ctx.beginPath(); ctx.moveTo(b.x - nx * len * 0.45, b.y - ny * len * 0.45); ctx.lineTo(b.x, b.y); ctx.stroke();
+        const bw = Math.max(2, b.r * 1.45);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = b.color;
+        ctx.globalAlpha = 0.28; ctx.lineWidth = bw * 0.5;
+        ctx.beginPath(); ctx.moveTo(b.x - nx * len, b.y - ny * len); ctx.lineTo(b.x - nx * len * 0.42, b.y - ny * len * 0.42); ctx.stroke();
+        ctx.globalAlpha = 0.65; ctx.lineWidth = bw * 0.92;
+        ctx.beginPath(); ctx.moveTo(b.x - nx * len * 0.42, b.y - ny * len * 0.42); ctx.lineTo(b.x, b.y); ctx.stroke();
         ctx.restore();
       }
       ctx.save();
-      ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = b.fromPlayer ? 8 : 6;
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(b.x, b.y);
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = b.fromPlayer ? 10 : 7;
+      ctx.fillStyle = b.color;
+      const sh = b.shape;
+      if (sh === 'arrow') {
+        ctx.rotate(ang);
+        ctx.fillRect(-b.r * 2.1, -1.2, b.r * 3.4, 2.4);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(b.r * 2.1, 0);
+        ctx.lineTo(b.r * 0.6, -b.r * 0.9);
+        ctx.lineTo(b.r * 0.6, b.r * 0.9);
+        ctx.closePath();
+        ctx.fill();
+      } else if (sh === 'missile') {
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-b.r * 1.6, -b.r * 0.72, b.r * 3.2, b.r * 1.44, 3) : ctx.rect(-b.r * 1.6, -b.r * 0.72, b.r * 3.2, b.r * 1.44);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(-b.r * 1.7, 0, b.r * 0.65, 0, Math.PI * 2); ctx.fill();
+      } else if (sh === 'saw') {
+        ctx.rotate(globalTime * 16 + (b.age || 0) * 14);
+        const teeth = 6;
+        ctx.beginPath();
+        for (let k = 0; k < teeth * 2; k++) {
+          const rad = k % 2 === 0 ? b.r * 1.45 : b.r * 0.8;
+          const ka = (k / (teeth * 2)) * Math.PI * 2;
+          if (k === 0) ctx.moveTo(Math.cos(ka) * rad, Math.sin(ka) * rad);
+          else ctx.lineTo(Math.cos(ka) * rad, Math.sin(ka) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(0, 0, b.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      } else if (sh === 'star') {
+        ctx.rotate(globalTime * 8);
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const rad = k % 2 === 0 ? b.r * 1.45 : b.r * 0.55;
+          const ka = (k / 8) * Math.PI * 2;
+          if (k === 0) ctx.moveTo(Math.cos(ka) * rad, Math.sin(ka) * rad);
+          else ctx.lineTo(Math.cos(ka) * rad, Math.sin(ka) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(0, 0, b.r * 0.35, 0, Math.PI * 2); ctx.fill();
+      } else if (sh === 'ice') {
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(b.r * 1.8, 0);
+        ctx.lineTo(0, -b.r * 0.85);
+        ctx.lineTo(-b.r * 1.4, 0);
+        ctx.lineTo(0, b.r * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.arc(0, 0, b.r * 0.36, 0, Math.PI * 2); ctx.fill();
+      } else if (sh === 'flame') {
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.r * 1.45, b.r * 0.92, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(b.r * 0.25, 0, b.r * 0.48, 0, Math.PI * 2); ctx.fill();
+      } else if (sh === 'bolt') {
+        ctx.rotate(ang);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = Math.max(2, b.r * 0.9);
+        ctx.beginPath();
+        ctx.moveTo(-b.r * 1.6, -b.r * 0.3);
+        ctx.lineTo(-b.r * 0.2, b.r * 0.5);
+        ctx.lineTo(b.r * 0.4, -b.r * 0.5);
+        ctx.lineTo(b.r * 1.7, 0);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else if (sh === 'plasma' || sh === 'orb') {
+        const pulse = 1 + Math.sin(globalTime * 18) * 0.14;
+        ctx.beginPath(); ctx.arc(0, 0, b.r * 1.25 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(0, 0, b.r * 0.58 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, b.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
-    // VFX (shells, slashes, lasers, shockwaves, particles, floatTexts)
+    // Subtle ambient biome floating motes (golden dust / snow / embers)
+    if (gameState === 'PLAYING' && world && halfW > 0 && halfH > 0) {
+      const moteColor = biomeKey === 'snow' ? '#e0f2fe' : biomeKey === 'volcano' ? '#fb923c' : '#fde68a';
+      const spanW = halfW * 2;
+      const spanH = halfH * 2;
+      const leftX = cam.x - halfW;
+      const topY = cam.y - halfH;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = moteColor;
+      for (let m = 0; m < 16; m++) {
+        const mx = leftX + (((m * 173.3 + globalTime * (12 + (m % 5) * 4)) % spanW) + spanW) % spanW;
+        const my = topY + (((m * 97.7 + Math.sin(globalTime * 0.9 + m) * 28 + (biomeKey === 'snow' ? globalTime * 18 : -globalTime * 10)) % spanH) + spanH) % spanH;
+        const ma = 0.18 + 0.14 * Math.sin(globalTime * 2.2 + m * 1.7);
+        ctx.globalAlpha = ma;
+        const ms = 1.6 + (m % 3) * 0.8;
+        ctx.fillRect(mx, my, ms, ms);
+      }
+      ctx.restore();
+    }
+
+    // VFX (decals, shells, slashes, lasers, lightnings, shockwaves, particles, floatTexts)
     VFX.render(ctx);
 
     // Auto-aim rotating red/gold target reticle in world space (mouse crosshair is drawn 1:1 in screen space below)

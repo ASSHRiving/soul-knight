@@ -623,6 +623,39 @@
             this._osc('sine', 2093, 2093, 0.20, 0.11, 0.09);
             break;
 
+          case 'lightning':
+            this._noise(0.18, 0.28, 'bandpass', 2200, 520, 2.2);
+            this._osc('sawtooth', 980, 140, 0.12, 0.14, 0);
+            this._osc('square', 1640, 320, 0.07, 0.10, 0.03);
+            break;
+
+          case 'railgun':
+            this._osc('sine', 280, 920, 0.08, 0.14, 0);
+            this._osc('sawtooth', 640, 55, 0.34, 0.22, 0.06);
+            this._noise(0.28, 0.28, 'lowpass', 2400, 200, 1.4, 0.06);
+            break;
+
+          case 'hammer':
+            this._osc('triangle', 140, 38, 0.26, 0.30, 0);
+            this._noise(0.20, 0.32, 'lowpass', 520, 90, 1.2, 0);
+            break;
+
+          case 'sniper':
+            this._osc('sawtooth', 420, 75, 0.18, 0.24, 0);
+            this._noise(0.22, 0.34, 'bandpass', 1800, 260, 0.9, 0);
+            this._osc('sine', 160, 48, 0.22, 0.18, 0.02);
+            break;
+
+          case 'plasma':
+            this._osc('sine', 620, 140, 0.16, 0.18, 0);
+            this._osc('triangle', 1120, 260, 0.14, 0.14, 0.01);
+            break;
+
+          case 'boomerang':
+            this._osc('triangle', 320, 520, 0.09, 0.11, 0);
+            this._osc('triangle', 520, 280, 0.09, 0.09, 0.07);
+            break;
+
           default:
             this._osc('triangle', 440, 220, 0.06, 0.12);
             break;
@@ -637,13 +670,15 @@
   // 2. VFX / JUICE SYSTEM (Particles, Bouncing Shells, Slashes, Lasers, etc.)
   // =========================================================================
   const CAPS = {
-    particles: 450,
+    particles: 560,
     shells: 90,
     floatTexts: 80,
     slashes: 40,
     lasers: 30,
-    shockwaves: 30,
+    shockwaves: 36,
     afterimages: 40,
+    lightnings: 40,
+    decals: 60,
   };
 
   const HERO_PALETTE_FALLBACK = {
@@ -690,6 +725,8 @@
     lasers: [],
     shockwaves: [],
     afterimages: [],
+    lightnings: [],
+    decals: [],
 
     clear: function () {
       this.particles.length = 0;
@@ -699,6 +736,58 @@
       this.lasers.length = 0;
       this.shockwaves.length = 0;
       this.afterimages.length = 0;
+      this.lightnings.length = 0;
+      this.decals.length = 0;
+    },
+
+    addLightning: function (x1, y1, x2, y2, color, width) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 2) return;
+      const segs = Math.max(4, Math.min(12, Math.floor(dist / 22)));
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const pts = [{ x: x1, y: y1 }];
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const jit = (Math.random() - 0.5) * Math.min(28, dist * 0.22);
+        pts.push({ x: x1 + dx * t + nx * jit, y: y1 + dy * t + ny * jit });
+      }
+      pts.push({ x: x2, y: y2 });
+
+      // Optional branching fork
+      const branches = [];
+      if (segs >= 5) {
+        const bi = Math.floor(segs * (0.35 + Math.random() * 0.3));
+        const bp = pts[bi];
+        const bAng = Math.atan2(dy, dx) + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6);
+        const bLen = Math.min(48, dist * 0.35);
+        const midX = bp.x + Math.cos(bAng) * bLen * 0.5 + (Math.random() - 0.5) * 10;
+        const midY = bp.y + Math.sin(bAng) * bLen * 0.5 + (Math.random() - 0.5) * 10;
+        branches.push([bp, { x: midX, y: midY }, { x: bp.x + Math.cos(bAng) * bLen, y: bp.y + Math.sin(bAng) * bLen }]);
+      }
+
+      pushCapped(this.lightnings, {
+        pts: pts,
+        branches: branches,
+        color: color || '#67e8f9',
+        width: width || 3.2,
+        life: 0.22,
+        maxLife: 0.22,
+      }, CAPS.lightnings);
+    },
+
+    addDecal: function (x, y, kind, radius) {
+      pushCapped(this.decals, {
+        x: x,
+        y: y,
+        kind: kind || 'scorch',
+        radius: radius || 18,
+        rot: Math.random() * Math.PI * 2,
+        life: 9.0,
+        maxLife: 9.0,
+      }, CAPS.decals);
     },
 
     spawnParticles: function (x, y, color, count, speed) {
@@ -927,10 +1016,65 @@
         a.life -= step;
         if (a.life <= 0) this.afterimages.splice(i, 1);
       }
+
+      // 8. Jagged chain lightning arcs
+      for (let i = this.lightnings.length - 1; i >= 0; i--) {
+        const ln = this.lightnings[i];
+        ln.life -= step;
+        if (ln.life <= 0) this.lightnings.splice(i, 1);
+      }
+
+      // 9. Fading ground decals
+      for (let i = this.decals.length - 1; i >= 0; i--) {
+        const dc = this.decals[i];
+        dc.life -= step;
+        if (dc.life <= 0) this.decals.splice(i, 1);
+      }
     },
 
     render: function (ctx) {
       if (!ctx) return;
+
+      // 0. Fading elemental / scorch ground decals
+      if (this.decals.length > 0) {
+        ctx.save();
+        for (let i = 0; i < this.decals.length; i++) {
+          const dc = this.decals[i];
+          const fade = Math.min(1, dc.life / 2.2);
+          ctx.save();
+          ctx.translate(dc.x, dc.y);
+          ctx.rotate(dc.rot);
+          if (dc.kind === 'ice') {
+            ctx.globalAlpha = fade * 0.42;
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, dc.radius, dc.radius * 0.68, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          } else if (dc.kind === 'poison') {
+            ctx.globalAlpha = fade * 0.36;
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, dc.radius * 1.05, dc.radius * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // scorch
+            const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, dc.radius);
+            grad.addColorStop(0, 'rgba(15, 23, 42, 0.68)');
+            grad.addColorStop(0.6, 'rgba(30, 20, 15, 0.38)');
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.globalAlpha = fade;
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, dc.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
 
       // 1. Floor brass bullet casings
       if (this.shells.length > 0) {
@@ -1078,28 +1222,29 @@
         ctx.restore();
       }
 
-      // 6. Energy lasers
+      // 6. Energy lasers (volumetric additive glow)
       if (this.lasers.length > 0) {
         ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         ctx.lineCap = 'round';
         for (let i = 0; i < this.lasers.length; i++) {
           const l = this.lasers[i];
           const ratio = Math.max(0, l.life / l.maxLife);
           const w = l.width * (0.35 + 0.65 * ratio);
 
-          // Outer colored glow beam
-          ctx.globalAlpha = ratio * 0.42;
+          // Wide outer bloom halo
+          ctx.globalAlpha = ratio * 0.28;
           ctx.strokeStyle = l.color;
-          ctx.lineWidth = w * 2.4;
+          ctx.lineWidth = w * 3.1;
           ctx.beginPath();
           ctx.moveTo(l.x1, l.y1);
           ctx.lineTo(l.x2, l.y2);
           ctx.stroke();
 
           // Mid colored beam
-          ctx.globalAlpha = ratio * 0.9;
+          ctx.globalAlpha = ratio * 0.85;
           ctx.strokeStyle = l.color;
-          ctx.lineWidth = w * 1.15;
+          ctx.lineWidth = w * 1.25;
           ctx.beginPath();
           ctx.moveTo(l.x1, l.y1);
           ctx.lineTo(l.x2, l.y2);
@@ -1117,9 +1262,41 @@
           // Muzzle & impact flare dots
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(l.x1, l.y1, w * 0.65, 0, Math.PI * 2);
-          ctx.arc(l.x2, l.y2, w * 0.9, 0, Math.PI * 2);
+          ctx.arc(l.x1, l.y1, w * 0.72, 0, Math.PI * 2);
+          ctx.arc(l.x2, l.y2, w * 1.05, 0, Math.PI * 2);
           ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 6b. Jagged branching chain lightning
+      if (this.lightnings.length > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 0; i < this.lightnings.length; i++) {
+          const ln = this.lightnings[i];
+          const ratio = Math.max(0, ln.life / ln.maxLife);
+          const drawPoly = (pts, color, lw, alpha) => {
+            if (!pts || pts.length < 2) return;
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+            ctx.stroke();
+          };
+          drawPoly(ln.pts, ln.color, ln.width * 2.8, ratio * 0.35);
+          drawPoly(ln.pts, ln.color, ln.width * 1.25, ratio * 0.9);
+          drawPoly(ln.pts, '#ffffff', Math.max(1.2, ln.width * 0.48), ratio);
+          if (ln.branches) {
+            for (let b = 0; b < ln.branches.length; b++) {
+              drawPoly(ln.branches[b], ln.color, ln.width * 1.2, ratio * 0.65);
+              drawPoly(ln.branches[b], '#ffffff', Math.max(1, ln.width * 0.35), ratio * 0.85);
+            }
+          }
         }
         ctx.restore();
       }

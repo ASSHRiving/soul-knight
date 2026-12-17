@@ -1253,6 +1253,199 @@
         '..ooo...........'
       ]
     },
+    sniper: {
+      scale: 2,
+      pivotX: 6, pivotY: 5,
+      palette: { o: OUTLINE, s: '#94a3b8', S: '#475569', d: '#1e293b', b: '#78350f', h: '#f1f5f9', g: '#38bdf8' },
+      grid: [
+        '........................',
+        '.......oooo.............',
+        '......oggggo............',
+        '.oooooooooooooooooooooo.',
+        'obbhsssssssssssssssssso.',
+        'obbSSSSSSSSSSSSSSddooo..',
+        '.oo..oodddoo...o........',
+        '......oddo..............',
+        '......ooo...............'
+      ]
+    },
+    smg: {
+      scale: 2,
+      pivotX: 4, pivotY: 5,
+      palette: { o: OUTLINE, s: '#64748b', S: '#334155', d: '#0f172a', b: '#475569', h: '#cbd5e1' },
+      grid: [
+        '................',
+        '..oooooooooooo..',
+        '.ohssssssssssso.',
+        '.oSSSSSSSSSSooo.',
+        '..ooodddoo..o...',
+        '..obbo.oddo.....',
+        '..ooo..ooo......',
+        '................'
+      ]
+    },
+    launcher: {
+      scale: 2,
+      pivotX: 5, pivotY: 6,
+      palette: { o: OUTLINE, s: '#65a30d', S: '#3f6212', d: '#1e293b', r: '#ef4444', h: '#bef264' },
+      grid: [
+        '....................',
+        '.ooooooooooooooooo..',
+        'ohsssssssssssssssro.',
+        'oSSSSSSSSSSSSSSSSro.',
+        'oDDDDDDDDDDDDDDDDro.',
+        '.ooooooooooooooooo..',
+        '.....oddo...oddo....',
+        '.....ooo....ooo.....'
+      ]
+    },
+    hammer: {
+      scale: 2,
+      pivotX: 3, pivotY: 6,
+      palette: { o: OUTLINE, s: '#94a3b8', S: '#475569', d: '#1e293b', b: '#78350f', h: '#e2e8f0', g: '#f59e0b' },
+      grid: [
+        '............oooooo..',
+        '...........ohssssso.',
+        '...........osSSSSSo.',
+        '.oooooooooooggggggo.',
+        'obbbbbbbbbboggggggo.',
+        '.ooooooooooosSSSSSo.',
+        '...........oSSSSSdo.',
+        '............oooooo..'
+      ]
+    },
+    axe: {
+      scale: 2,
+      pivotX: 3, pivotY: 6,
+      palette: { o: OUTLINE, s: '#cbd5e1', S: '#64748b', d: '#1e293b', b: '#78350f', h: '#ffffff' },
+      grid: [
+        '...........ooooo....',
+        '..........ohsssso...',
+        '.........ohssssSSo..',
+        '.ooooooooosssSSSSo..',
+        'obbbbbbbbbsSSSSddo..',
+        '.ooooooooooSSSddo...',
+        '...........oSSdo....',
+        '............ooo.....'
+      ]
+    },
+    spear: {
+      scale: 2,
+      pivotX: 4, pivotY: 4,
+      palette: { o: OUTLINE, s: '#e2e8f0', S: '#94a3b8', d: '#334155', b: '#78350f', h: '#ffffff', g: '#facc15' },
+      grid: [
+        '.......................o.',
+        '....................oohso',
+        '.oooooooooooooooooogohsso',
+        'obbbbbbbbbbbbbbbbbgossSSo',
+        '.ooooooooooooooooo.oSSdo.',
+        '....................ooo..',
+        '.........................'
+      ]
+    },
+    dagger: {
+      scale: 2,
+      pivotX: 3, pivotY: 4,
+      palette: { o: OUTLINE, s: '#e2e8f0', S: '#94a3b8', d: '#1e293b', b: '#78350f', h: '#ffffff', g: '#facc15' },
+      grid: [
+        '..............',
+        '......o.......',
+        '.ooooogoooooo.',
+        'obbhhogsssssso',
+        '.ooooogSSSddo.',
+        '......o.oooo..',
+        '..............'
+      ]
+    },
+    orb: {
+      scale: 2,
+      pivotX: 5, pivotY: 6,
+      palette: { o: OUTLINE, c: '#38bdf8', C: '#0284c7', h: '#e0f2fe', g: '#facc15', w: '#ffffff' },
+      grid: [
+        '............',
+        '...oooooo...',
+        '..ohhwccoo..',
+        '.ohwcccCCCo.',
+        '.occcCCCCCo.',
+        '..oCCCCCCo..',
+        '..oggggggo..',
+        '...oooooo...'
+      ]
+    },
+    dual_pistol: {
+      scale: 2,
+      pivotX: 3, pivotY: 5,
+      palette: { o: OUTLINE, s: '#e2e8f0', S: '#64748b', d: '#334155', g: '#facc15', h: '#ffffff' },
+      grid: [
+        '................',
+        '..ooooooooooo...',
+        '.ohssssssssgso..',
+        '.oSSSSSSSSSddo..',
+        '..ooodddooo.o...',
+        '..oggdo.........',
+        '..oggo..........',
+        '..ooo...........'
+      ]
+    },
+    railgun: {
+      scale: 2,
+      pivotX: 5, pivotY: 5,
+      palette: { o: OUTLINE, s: '#38bdf8', S: '#0284c7', d: '#0f172a', m: '#475569', h: '#e0f2fe' },
+      grid: [
+        '........................',
+        '.oooooooooooooooooooooo.',
+        'ommhsssssssssssssssssso.',
+        'omdDDDDDDDDDDDDDDDDddo..',
+        'ommhSSSSSSSSSSSSSSSSSSo.',
+        '.ooooodddoooooooooooooo.',
+        '......oddo..............',
+        '......ooo...............'
+      ]
+    },
+    greatsword: {
+      scale: 2,
+      pivotX: 4, pivotY: 5,
+      palette: { o: OUTLINE, s: '#e2e8f0', S: '#64748b', d: '#1e293b', g: '#f59e0b', h: '#ffffff' },
+      grid: [
+        '........................',
+        '......oo................',
+        '.....oggoooooo..........',
+        '.ooooggohssssssssssso...',
+        'obbggohSSSSSSSSSSSSSSo..',
+        '.ooooggoSSSSSSSSSSSdo...',
+        '.....oggoooooo..........',
+        '......oo................'
+      ]
+    },
+    scythe: {
+      scale: 2,
+      pivotX: 4, pivotY: 6,
+      palette: { o: OUTLINE, s: '#c084fc', S: '#7e22ce', d: '#1e293b', b: '#334155', h: '#f3e8ff' },
+      grid: [
+        '..............ooooooo...',
+        '.............ohsssssso..',
+        '............ohssSSSSSo..',
+        '.oooooooooooossSSddo....',
+        'obbbbbbbbbbbosSSdo......',
+        '.ooooooooooo.oSdo.......',
+        '..............oo........',
+        '........................'
+      ]
+    },
+    wand: {
+      scale: 2,
+      pivotX: 3, pivotY: 5,
+      palette: { o: OUTLINE, b: '#78350f', B: '#451a03', g: '#facc15', c: '#38bdf8', h: '#e0f2fe' },
+      grid: [
+        '..................',
+        '..............ooo.',
+        '.............ohcco',
+        '.ooooooooooogohcco',
+        'obbbbbbbbbbbgocco.',
+        '.ooooooooooo..ooo.',
+        '..................'
+      ]
+    },
     rifle: {
       scale: 2,
       pivotX: 5, pivotY: 5,
@@ -2406,6 +2599,7 @@
     const ang = angle || 0;
     const rec = recoil || 0;
     const flipY = Math.cos(ang) < 0;
+    const now = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) * 0.004;
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -2413,37 +2607,60 @@
     ctx.rotate(ang);
     if (flipY) ctx.scale(1, -1);
 
+    // Pulsing rarity aura for epic / legendary / mythic weapons
+    const rarity = weapon && weapon.rarity;
+    if (rarity === 'epic' || rarity === 'legendary' || rarity === 'mythic') {
+      const auraColor = rarity === 'mythic' ? '#f43f5e' : rarity === 'legendary' ? '#f59e0b' : '#a855f7';
+      const pulse = 0.5 + 0.5 * Math.sin(now * (rarity === 'mythic' ? 2.4 : 1.6));
+      const cx = (wDef.w - wDef.pivotX) * 0.45;
+      const ar = (rarity === 'mythic' ? 18 : rarity === 'legendary' ? 15 : 13) + pulse * 3;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (rarity === 'mythic' ? 0.34 : rarity === 'legendary' ? 0.25 : 0.19) + pulse * 0.12;
+      const auraGrad = ctx.createRadialGradient(cx, 0, 1, cx, 0, ar);
+      auraGrad.addColorStop(0, auraColor);
+      auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(cx, 0, ar, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Glowing energy accents for special weapon classes
-    if (kind === 'lightsaber' || kind === 'katana') {
-      const glowColor = (weapon && weapon.color) || (kind === 'lightsaber' ? '#38bdf8' : '#e0f2fe');
+    if (kind === 'lightsaber' || kind === 'katana' || kind === 'greatsword' || kind === 'scythe') {
+      const glowColor = (weapon && weapon.color) || (kind === 'lightsaber' ? '#38bdf8' : kind === 'scythe' ? '#c084fc' : '#e0f2fe');
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = glowColor;
-      ctx.globalAlpha = kind === 'lightsaber' ? 0.55 : 0.25;
-      ctx.lineWidth = kind === 'lightsaber' ? 7 : 4;
+      ctx.globalAlpha = kind === 'lightsaber' ? 0.58 : kind === 'scythe' ? 0.38 : 0.26;
+      ctx.lineWidth = kind === 'lightsaber' ? 8 : kind === 'greatsword' ? 6 : 4.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(6, 0);
-      ctx.lineTo(wDef.w - wDef.pivotX - 1, kind === 'katana' ? -2 : 0);
+      ctx.lineTo(wDef.w - wDef.pivotX - 1, kind === 'katana' ? -2 : kind === 'scythe' ? -3 : 0);
       ctx.stroke();
       ctx.restore();
     }
 
     ctx.drawImage(wDef.img, -wDef.pivotX, -wDef.pivotY);
 
-    // Dynamic tinted crystal orb glow on staves
-    if (kind === 'staff') {
-      const orbColor = (weapon && weapon.color) || '#a855f7';
-      const tipX = wDef.w - wDef.pivotX - 9;
+    // Dynamic tinted crystal/muzzle glow on staves, wands, orbs, railguns
+    if (kind === 'staff' || kind === 'wand' || kind === 'orb' || kind === 'railgun') {
+      const orbColor = (weapon && weapon.color) || (kind === 'railgun' ? '#38bdf8' : '#a855f7');
+      const tipX = kind === 'orb' ? 2 : kind === 'railgun' ? wDef.w - wDef.pivotX - 5 : wDef.w - wDef.pivotX - 6;
+      const tipY = kind === 'orb' ? -2 : -1;
+      const rad = kind === 'orb' ? 11 : kind === 'railgun' ? 8 : 9;
+      const pulse = 0.85 + 0.15 * Math.sin(now * 2.8);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const grad = ctx.createRadialGradient(tipX, -1, 1, tipX, -1, 9);
+      const grad = ctx.createRadialGradient(tipX, tipY, 1, tipX, tipY, rad * pulse);
       grad.addColorStop(0, '#ffffff');
       grad.addColorStop(0.45, orbColor);
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(tipX, -1, 9, 0, Math.PI * 2);
+      ctx.arc(tipX, tipY, rad * pulse, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
