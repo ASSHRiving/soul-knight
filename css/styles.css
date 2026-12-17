@@ -1169,22 +1169,18 @@ button:focus-visible {
 }
 
 .title-version {
-  position: absolute;
+  position: fixed;
   left: 20px;
   bottom: 16px;
   z-index: 3;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(6, 9, 17, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(248, 250, 252, 0.72);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
   pointer-events: none;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 /* Tutorial Modal Content */
