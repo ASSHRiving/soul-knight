@@ -656,6 +656,16 @@
             this._osc('triangle', 520, 280, 0.09, 0.09, 0.07);
             break;
 
+          case 'magic':
+            this._osc('sine', 740, 1180, 0.12, 0.13, 0);
+            this._osc('triangle', 1046, 1568, 0.14, 0.10, 0.03);
+            break;
+
+          case 'throw':
+            this._noise(0.08, 0.16, 'bandpass', 1600, 700, 1.4, 0);
+            this._osc('triangle', 480, 220, 0.07, 0.09, 0);
+            break;
+
           default:
             this._osc('triangle', 440, 220, 0.06, 0.12);
             break;

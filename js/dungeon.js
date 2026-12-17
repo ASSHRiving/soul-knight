@@ -82,14 +82,62 @@
     return t === T_FLOOR || t === T_DOOR_OPEN || t === T_SPIKE;
   }
 
-  function pickWeaponId(lootPool, weaponsMap) {
-    if (Array.isArray(lootPool) && lootPool.length > 0) {
-      const item = pick(lootPool);
-      return typeof item === 'string' ? item : (item && item.id) || DEFAULT_WEAPONS[0];
+  const RARITY_WEIGHTS_BY_BIOME = [
+    { common: 45, uncommon: 38, rare: 15, epic: 2, legendary: 0, mythic: 0 },
+    { common: 10, uncommon: 28, rare: 36, epic: 20, legendary: 6, mythic: 0 },
+    { common: 0,  uncommon: 8,  rare: 26, epic: 34, legendary: 22, mythic: 10 }
+  ];
+
+  const SHOP_RARITY_PRICE = {
+    common:    { base: 18, perBiome: 4 },
+    uncommon:  { base: 26, perBiome: 5 },
+    rare:      { base: 36, perBiome: 6 },
+    epic:      { base: 52, perBiome: 8 },
+    legendary: { base: 72, perBiome: 10 },
+    mythic:    { base: 96, perBiome: 12 }
+  };
+
+  function getWeaponShopCost(weaponDef, biomeIdx) {
+    const scale = Math.max(1, biomeIdx || 1);
+    const r = (weaponDef && weaponDef.rarity) || 'common';
+    const tier = SHOP_RARITY_PRICE[r] || SHOP_RARITY_PRICE.common;
+    return tier.base + scale * tier.perBiome;
+  }
+
+  function pickWeaponId(lootPool, weaponsMap, biomeIdx) {
+    const bIdx = Math.max(0, Math.min(2, (biomeIdx || 1) - 1));
+    const weights = RARITY_WEIGHTS_BY_BIOME[bIdx];
+    const source = (Array.isArray(lootPool) && lootPool.length > 0)
+      ? lootPool
+      : (weaponsMap && typeof weaponsMap === 'object' ? Object.keys(weaponsMap) : DEFAULT_WEAPONS);
+
+    if (weaponsMap && typeof weaponsMap === 'object' && source.length > 0) {
+      let totalW = 0;
+      const entries = [];
+      for (let i = 0; i < source.length; i++) {
+        const raw = source[i];
+        const id = typeof raw === 'string' ? raw : (raw && raw.id);
+        if (!id) continue;
+        const def = weaponsMap[id];
+        const w = def ? (weights[def.rarity] !== undefined ? weights[def.rarity] : 10) : 10;
+        if (w > 0) {
+          totalW += w;
+          entries.push({ id: id, w: w });
+        }
+      }
+      if (totalW > 0) {
+        let roll = Math.random() * totalW;
+        for (let i = 0; i < entries.length; i++) {
+          roll -= entries[i].w;
+          if (roll <= 0) return entries[i].id;
+        }
+        return entries[entries.length - 1].id;
+      }
     }
-    if (weaponsMap && typeof weaponsMap === 'object') {
-      const keys = Object.keys(weaponsMap);
-      if (keys.length > 0) return pick(keys);
+
+    if (source.length > 0) {
+      const item = pick(source);
+      return typeof item === 'string' ? item : (item && item.id) || DEFAULT_WEAPONS[0];
     }
     return pick(DEFAULT_WEAPONS);
   }
@@ -1018,11 +1066,11 @@
     }
   }
 
-  function populateTreasureRoom(room, world, nextInt, lootPool, weaponsMap) {
+  function populateTreasureRoom(room, world, nextInt, lootPool, weaponsMap, biomeIdx) {
     const chest = {
       id: nextInt(),
       type: 'chest_gold',
-      weaponId: pickWeaponId(lootPool, weaponsMap),
+      weaponId: pickWeaponId(lootPool, weaponsMap, biomeIdx),
       opened: false,
       x: room.cx,
       y: room.cy,
@@ -1052,7 +1100,8 @@
     room.interactables.push(trader);
     world.interactables.push(trader);
 
-    const shopWeapon = pickWeaponId(lootPool, weaponsMap);
+    const shopWeapon = pickWeaponId(lootPool, weaponsMap, biomeIdx);
+    const shopWeaponDef = weaponsMap && weaponsMap[shopWeapon];
     const items = [
       {
         id: nextInt(),
@@ -1087,8 +1136,8 @@
         type: 'shop_item',
         itemKind: 'weapon',
         weaponId: shopWeapon,
-        name: '隨機武器',
-        cost: 22 + scale * 8,
+        name: (shopWeaponDef && shopWeaponDef.name) || '隨機武器',
+        cost: getWeaponShopCost(shopWeaponDef, biomeIdx),
         purchased: false,
         x: room.cx + 2.5 * TILE,
         y: room.cy + 0.8 * TILE,
@@ -1391,7 +1440,7 @@
       } else if (rm.type === 'boss') {
         populateBossRoom(rm, world, nextObs);
       } else if (rm.type === 'treasure') {
-        populateTreasureRoom(rm, world, nextInt, lootPool, weaponsMap);
+        populateTreasureRoom(rm, world, nextInt, lootPool, weaponsMap, bIdx);
       } else if (rm.type === 'shop') {
         populateShopRoom(rm, world, nextInt, lootPool, weaponsMap, bIdx);
       } else if (rm.type === 'special') {

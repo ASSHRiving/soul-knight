@@ -627,6 +627,12 @@
         VFX.addShockwave(mx, my, 85, w.color);
         addShake(7, 0.16);
       }
+      if (w.explosive) {
+        triggerExplosion(mx, my, 76, w.dmg + dmgBonus, true);
+      }
+      if (w.scorch && typeof VFX.addDecal === 'function') {
+        VFX.addDecal(mx, my, 'scorch', 18);
+      }
     } else if (w.type === 'laser') {
       const maxRange = w.range || 480;
       const beams = Math.max(1, Math.min(3, w.multiLaser || 1));
@@ -716,6 +722,7 @@
           waveMotion: Boolean(w.waveMotion),
           lifesteal: Boolean(w.lifesteal),
           scorch: Boolean(w.scorch),
+          shockwave: Boolean(w.shockwave),
           shape: inferredShape,
           baseAngle: a,
           baseSpeed: spd,
@@ -1227,8 +1234,8 @@
       AUDIO.play('chest');
       const roll = Math.random();
       if (roll < 0.5) {
-        const pool = DATA.LOOT_POOLS[Math.random() < 0.35 ? 1 : 0];
-        const w = cloneWeapon(pool[Math.floor(Math.random() * pool.length)]);
+        const gBiome = Math.random() < 0.25 ? 2 : 1;
+        const w = cloneWeapon(pickWeightedWeapon(DATA.LOOT_POOLS[gBiome - 1], gBiome));
         giveWeaponToPlayer(w);
         showToast(`🎰 扭蛋出金！獲得【${w.name}】（帶入地牢！）`, 2.6);
       } else if (roll < 0.82) {
@@ -1252,8 +1259,7 @@
       AUDIO.play('chest');
       VFX.spawnParticles(it.x, it.y, '#facc15', 18, 120);
       if (world.isLobby) {
-        const pool = DATA.LOOT_POOLS[0];
-        const w = cloneWeapon(pool[Math.floor(Math.random() * pool.length)]);
+        const w = cloneWeapon(pickWeightedWeapon(DATA.LOOT_POOLS[0], 1));
         giveWeaponToPlayer(w);
         showToast(`📦 起手寶箱獲得【${w.name}】，進地牢會直接保留！`, 2.6);
       } else if (it.type === 'chest_wood' && Math.random() < 0.45) {
@@ -1261,8 +1267,9 @@
         for (let k = 0; k < 3; k++) pickups.push({ kind: 'energy', x: it.x + (Math.random() - 0.5) * 30, y: it.y + (Math.random() - 0.5) * 30, val: 10 });
         if (Math.random() < 0.5) pickups.push({ kind: 'hp', x: it.x, y: it.y + 16, val: 2 });
       } else {
-        const pool = DATA.LOOT_POOLS[Math.min(2, stage.biome - 1 + (it.type === 'chest_boss' ? 1 : 0))];
-        const wId = it.weaponId || pool[Math.floor(Math.random() * pool.length)];
+        const tierBiome = Math.min(3, stage.biome + (it.type === 'chest_boss' ? 1 : 0));
+        const pool = DATA.LOOT_POOLS[tierBiome - 1];
+        const wId = it.weaponId || pickWeightedWeapon(pool, tierBiome);
         const w = cloneWeapon(wId);
         pickups.push({ kind: 'weapon', x: it.x, y: it.y + 22, weapon: w });
         showToast(`📦 寶箱掉落【${w.name}】！靠近按 F 裝備`);
@@ -1308,8 +1315,9 @@
       if (player.coins < price) { showToast('金幣不足！'); return; }
       player.coins -= price;
       it.used = true;
-      const pool = DATA.LOOT_POOLS[Math.min(2, stage.biome)];
-      const newW = cloneWeapon(pool[Math.floor(Math.random() * pool.length)]);
+      const tierBiome = Math.min(3, stage.biome);
+      const pool = DATA.LOOT_POOLS[tierBiome - 1];
+      const newW = cloneWeapon(pickWeightedWeapon(pool, tierBiome));
       player.weapons[player.weaponIdx] = newW;
       AUDIO.play('chest');
       showToast(`🔥 重鑄成功！獲得全新武器【${newW.name}】！`, 2.5);
@@ -1321,6 +1329,37 @@
       AUDIO.play('chest');
       endRun(true);
     }
+  }
+
+  function pickWeightedWeapon(pool, biomeIdx) {
+    const weightsByBiome = [
+      { common: 45, uncommon: 38, rare: 15, epic: 2, legendary: 0, mythic: 0 },
+      { common: 10, uncommon: 28, rare: 36, epic: 20, legendary: 6, mythic: 0 },
+      { common: 0,  uncommon: 8,  rare: 26, epic: 34, legendary: 22, mythic: 10 }
+    ];
+    const bIdx = Math.max(0, Math.min(2, (biomeIdx || 1) - 1));
+    const weights = weightsByBiome[bIdx];
+    const list = Array.isArray(pool) && pool.length > 0 ? pool : DATA.LOOT_POOLS[bIdx];
+    let totalW = 0;
+    const entries = [];
+    for (let i = 0; i < list.length; i++) {
+      const id = list[i];
+      const def = DATA.WEAPONS[id];
+      const w = def ? (weights[def.rarity] !== undefined ? weights[def.rarity] : 10) : 10;
+      if (w > 0) {
+        totalW += w;
+        entries.push({ id, w });
+      }
+    }
+    if (totalW > 0) {
+      let roll = Math.random() * totalW;
+      for (let i = 0; i < entries.length; i++) {
+        roll -= entries[i].w;
+        if (roll <= 0) return entries[i].id;
+      }
+      return entries[entries.length - 1].id;
+    }
+    return list[Math.floor(Math.random() * list.length)];
   }
 
   function getSafeWeaponDropPos(dropX, dropY) {
@@ -2128,6 +2167,7 @@
           if (b.hitIds && b.hitIds.has(e)) continue;
           if (dist(b.x, b.y, e.x, e.y) <= b.r + e.r) {
             if (b.explosive) { triggerExplosion(b.x, b.y, 72, b.dmg, true); remove = true; break; }
+            if (b.shockwave) { VFX.addShockwave(b.x, b.y, 44, b.color); addShake(4, 0.09); }
             damageEnemy(e, b.dmg, b.crit, b);
             if (b.splitOnHit > 0) {
               const sc = Math.min(5, Math.max(2, b.splitOnHit));
@@ -2731,9 +2771,9 @@
       ctx.restore();
     }
 
-    // Subtle ambient biome floating motes (golden dust / snow / embers)
+    // Subtle ambient biome floating motes (golden dust / glacier snow / volcano embers)
     if (gameState === 'PLAYING' && world && halfW > 0 && halfH > 0) {
-      const moteColor = biomeKey === 'snow' ? '#e0f2fe' : biomeKey === 'volcano' ? '#fb923c' : '#fde68a';
+      const moteColor = biomeKey === 'glacier' ? '#e0f2fe' : biomeKey === 'volcano' ? '#fb923c' : '#fde68a';
       const spanW = halfW * 2;
       const spanH = halfH * 2;
       const leftX = cam.x - halfW;
@@ -2743,7 +2783,7 @@
       ctx.fillStyle = moteColor;
       for (let m = 0; m < 16; m++) {
         const mx = leftX + (((m * 173.3 + globalTime * (12 + (m % 5) * 4)) % spanW) + spanW) % spanW;
-        const my = topY + (((m * 97.7 + Math.sin(globalTime * 0.9 + m) * 28 + (biomeKey === 'snow' ? globalTime * 18 : -globalTime * 10)) % spanH) + spanH) % spanH;
+        const my = topY + (((m * 97.7 + Math.sin(globalTime * 0.9 + m) * 28 + (biomeKey === 'glacier' ? globalTime * 18 : -globalTime * 10)) % spanH) + spanH) % spanH;
         const ma = 0.18 + 0.14 * Math.sin(globalTime * 2.2 + m * 1.7);
         ctx.globalAlpha = ma;
         const ms = 1.6 + (m % 3) * 0.8;

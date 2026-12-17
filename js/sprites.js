@@ -1253,37 +1253,6 @@
         '..ooo...........'
       ]
     },
-    sniper: {
-      scale: 2,
-      pivotX: 6, pivotY: 5,
-      palette: { o: OUTLINE, s: '#94a3b8', S: '#475569', d: '#1e293b', b: '#78350f', h: '#f1f5f9', g: '#38bdf8' },
-      grid: [
-        '........................',
-        '.......oooo.............',
-        '......oggggo............',
-        '.oooooooooooooooooooooo.',
-        'obbhsssssssssssssssssso.',
-        'obbSSSSSSSSSSSSSSddooo..',
-        '.oo..oodddoo...o........',
-        '......oddo..............',
-        '......ooo...............'
-      ]
-    },
-    smg: {
-      scale: 2,
-      pivotX: 4, pivotY: 5,
-      palette: { o: OUTLINE, s: '#64748b', S: '#334155', d: '#0f172a', b: '#475569', h: '#cbd5e1' },
-      grid: [
-        '................',
-        '..oooooooooooo..',
-        '.ohssssssssssso.',
-        '.oSSSSSSSSSSooo.',
-        '..ooodddoo..o...',
-        '..obbo.oddo.....',
-        '..ooo..ooo......',
-        '................'
-      ]
-    },
     launcher: {
       scale: 2,
       pivotX: 5, pivotY: 6,
@@ -1293,10 +1262,40 @@
         '.ooooooooooooooooo..',
         'ohsssssssssssssssro.',
         'oSSSSSSSSSSSSSSSSro.',
-        'oDDDDDDDDDDDDDDDDro.',
+        'oddddddddddddddddro.',
         '.ooooooooooooooooo..',
         '.....oddo...oddo....',
         '.....ooo....ooo.....'
+      ]
+    },
+    bazooka: {
+      scale: 2,
+      pivotX: 6, pivotY: 6,
+      palette: { o: OUTLINE, g: '#4d7c0f', G: '#365314', s: '#94a3b8', d: '#1e293b', r: '#ef4444', h: '#fca5a5' },
+      grid: [
+        '......................',
+        '.oo..ooooooooooooo....',
+        'ossooggggggggggggoo...',
+        'ossooggggggggggggrho..',
+        'ossooGGGGGGGGGGGGrrro.',
+        '.oo..oooooddoooooooo..',
+        '.........oddo.........',
+        '.........ooo..........'
+      ]
+    },
+    fish: {
+      scale: 2,
+      pivotX: 4, pivotY: 5,
+      palette: { o: OUTLINE, b: '#38bdf8', B: '#0284c7', h: '#e0f2fe', d: '#0f172a', f: '#7dd3fc' },
+      grid: [
+        '..................',
+        '.....oooooooo.....',
+        '.oo.ohhhbbbbbo....',
+        'obboobbbbbbbdbo...',
+        'obboobBBBBBBBbo...',
+        '.oo.oBBBBBBBBoo...',
+        '.....oooooooo.....',
+        '..................'
       ]
     },
     hammer: {
@@ -1395,7 +1394,7 @@
         '........................',
         '.oooooooooooooooooooooo.',
         'ommhsssssssssssssssssso.',
-        'omdDDDDDDDDDDDDDDDDddo..',
+        'omdddddddddddddddddddo..',
         'ommhSSSSSSSSSSSSSSSSSSo.',
         '.ooooodddoooooooooooooo.',
         '......oddo..............',
@@ -1405,7 +1404,7 @@
     greatsword: {
       scale: 2,
       pivotX: 4, pivotY: 5,
-      palette: { o: OUTLINE, s: '#e2e8f0', S: '#64748b', d: '#1e293b', g: '#f59e0b', h: '#ffffff' },
+      palette: { o: OUTLINE, s: '#e2e8f0', S: '#64748b', d: '#1e293b', b: '#78350f', g: '#f59e0b', h: '#ffffff' },
       grid: [
         '........................',
         '......oo................',
