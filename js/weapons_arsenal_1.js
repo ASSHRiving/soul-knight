@@ -8,9 +8,7 @@
   var ARSENAL = [
     // 1. Pistols & Dual Pistols (8)
     { id: 'old_revolver', name: '左輪手槍', type: 'gun', spriteKind: 'pistol', rarity: 'common', dmg: 6, energy: 1, rate: 0.34, speed: 580, spread: 0.05, count: 1, crit: 15, color: '#e6c36a', size: 4, sfx: 'pistol' },
-    { id: 'desert_eagle', name: '沙漠之鷹', type: 'gun', spriteKind: 'pistol', rarity: 'uncommon', dmg: 10, energy: 2, rate: 0.36, speed: 640, spread: 0.04, count: 1, crit: 22, color: '#ffd166', size: 5, sfx: 'pistol' },
     { id: 'golden_revolver', name: '黃金左輪', type: 'gun', spriteKind: 'pistol', rarity: 'rare', dmg: 14, energy: 2, rate: 0.28, speed: 680, spread: 0.03, count: 1, crit: 35, color: '#ffdf4d', size: 5, sfx: 'pistol', pierce: true },
-    { id: 'frost_eagle', name: '冰霜之鷹', type: 'gun', spriteKind: 'pistol', rarity: 'rare', dmg: 11, energy: 2, rate: 0.32, speed: 620, spread: 0.05, count: 1, crit: 25, color: '#66e0ff', size: 5, sfx: 'freeze', freeze: true, bulletShape: 'ice' },
     { id: 'flame_eagle', name: '烈焰之鷹', type: 'gun', spriteKind: 'pistol', rarity: 'rare', dmg: 12, energy: 2, rate: 0.32, speed: 620, spread: 0.05, count: 1, crit: 24, color: '#ff6b2b', size: 5, sfx: 'pistol', burn: true, scorch: true, bulletShape: 'flame' },
     { id: 'poison_eagle', name: '劇毒之鷹', type: 'gun', spriteKind: 'pistol', rarity: 'rare', dmg: 11, energy: 2, rate: 0.31, speed: 610, spread: 0.05, count: 1, crit: 22, color: '#52e068', size: 5, sfx: 'pistol', poison: true, bulletShape: 'orb' },
     { id: 'gemini_pistols', name: '雙子星手槍', type: 'gun', spriteKind: 'dual_pistol', rarity: 'epic', dmg: 12, energy: 3, rate: 0.22, speed: 660, spread: 0.12, count: 2, crit: 28, color: '#c77dff', size: 4, sfx: 'pistol', bulletShape: 'star' },
@@ -28,8 +26,7 @@
     { id: 'golden_ak_47', name: '黃金AK-47', type: 'gun', spriteKind: 'rifle', rarity: 'legendary', dmg: 18, energy: 2, rate: 0.13, speed: 700, spread: 0.06, count: 1, crit: 34, color: '#ffd700', size: 5, sfx: 'shoot', pierce: true },
     { id: 'phantom_assault', name: '幻影突擊槍', type: 'gun', spriteKind: 'rifle', rarity: 'legendary', dmg: 20, energy: 3, rate: 0.15, speed: 660, spread: 0.07, count: 2, crit: 30, color: '#b388ff', size: 5, sfx: 'plasma', waveMotion: true, pierce: true, bulletShape: 'plasma' },
 
-    // 3. Shotguns (8)
-    { id: 'shotgun_m1', name: '獵槍', type: 'shotgun', spriteKind: 'shotgun', rarity: 'common', dmg: 4, energy: 2, rate: 0.65, speed: 520, spread: 0.26, count: 4, crit: 10, color: '#f2b880', size: 4, sfx: 'shotgun' },
+    // 3. Shotguns (7)
     { id: 'shotgun_m2', name: '散彈槍二代', type: 'shotgun', spriteKind: 'shotgun', rarity: 'uncommon', dmg: 5, energy: 3, rate: 0.62, speed: 550, spread: 0.30, count: 5, crit: 14, color: '#ffa94d', size: 4, sfx: 'shotgun' },
     { id: 'shotgun_m3', name: '散彈槍三代', type: 'shotgun', spriteKind: 'shotgun', rarity: 'rare', dmg: 6, energy: 4, rate: 0.60, speed: 570, spread: 0.34, count: 7, crit: 18, color: '#ff8533', size: 4, sfx: 'shotgun' },
     { id: 'flame_shotgun', name: '火焰散彈槍', type: 'shotgun', spriteKind: 'shotgun', rarity: 'rare', dmg: 6, energy: 4, rate: 0.58, speed: 540, spread: 0.30, count: 5, crit: 20, color: '#ff5722', size: 5, sfx: 'shotgun', burn: true, scorch: true, bulletShape: 'flame' },
@@ -47,7 +44,6 @@
     { id: 'thunder_railgun', name: '雷霆磁軌砲', type: 'gun', spriteKind: 'railgun', rarity: 'epic', dmg: 24, energy: 6, rate: 0.72, speed: 900, spread: 0.01, count: 1, crit: 36, color: '#5cd6ff', size: 7, sfx: 'railgun', pierce: true, chainLightning: 4, bulletShape: 'bolt' },
     { id: 'armor_piercing_sniper', name: '穿甲重狙', type: 'gun', spriteKind: 'sniper', rarity: 'epic', dmg: 28, energy: 6, rate: 0.85, speed: 940, spread: 0.01, count: 1, crit: 48, color: '#ff9944', size: 6, sfx: 'sniper', pierce: true, shockwave: true },
     { id: 'aurora_rail', name: '極光', type: 'laser', spriteKind: 'laser', rarity: 'legendary', dmg: 38, energy: 7, rate: 0.78, speed: 920, spread: 0.01, count: 1, crit: 45, color: '#66ffe0', size: 7, sfx: 'laser', pierce: true, multiLaser: 2, width: 10 },
-    { id: 'soul_calibre', name: '靈魂校準', type: 'gun', spriteKind: 'sniper', rarity: 'mythic', dmg: 68, energy: 9, rate: 0.92, speed: 950, spread: 0.01, count: 1, crit: 65, color: '#ffe680', size: 7, sfx: 'sniper', pierce: true, shockwave: true, bulletShape: 'star' },
     { id: 'black_hole_sniper', name: '黑洞狙擊槍', type: 'gun', spriteKind: 'sniper', rarity: 'mythic', dmg: 58, energy: 10, rate: 0.98, speed: 880, spread: 0.01, count: 1, crit: 55, color: '#7a4dff', size: 9, sfx: 'plasma', pierce: true, explosive: true, shockwave: true, bulletShape: 'orb' },
 
     // 5. Heavy, Gatlings & Explosive Launchers (12)

@@ -666,6 +666,86 @@
             this._osc('triangle', 480, 220, 0.07, 0.09, 0);
             break;
 
+          case 'pistol':
+            this._osc('square', 340, 95, 0.08, 0.16, 0);
+            this._noise(0.07, 0.22, 'bandpass', 1600, 420, 1.1, 0);
+            break;
+
+          case 'rifle':
+            this._osc('sawtooth', 260, 72, 0.09, 0.17, 0);
+            this._noise(0.08, 0.24, 'bandpass', 1400, 320, 1.0, 0);
+            break;
+
+          case 'smg':
+            this._osc('square', 420, 140, 0.055, 0.13, 0);
+            this._noise(0.045, 0.16, 'highpass', 1500, 900, 0.8, 0);
+            break;
+
+          case 'slash':
+            this._noise(0.11, 0.20, 'bandpass', 2400, 680, 1.5, 0);
+            this._osc('triangle', 620, 190, 0.09, 0.11, 0);
+            break;
+
+          case 'lightsaber':
+            this._osc('sawtooth', 160, 280, 0.16, 0.14, 0);
+            this._osc('sine', 320, 520, 0.14, 0.10, 0.01);
+            break;
+
+          case 'slam':
+            this._osc('sine', 150, 36, 0.28, 0.34, 0);
+            this._noise(0.22, 0.32, 'lowpass', 600, 85, 1.2, 0);
+            break;
+
+          case 'bubble':
+            this._osc('sine', 280, 680, 0.09, 0.13, 0);
+            this._osc('triangle', 420, 820, 0.07, 0.08, 0.03);
+            break;
+
+          case 'rocket':
+            this._noise(0.22, 0.26, 'bandpass', 900, 220, 0.9, 0);
+            this._osc('sawtooth', 190, 62, 0.24, 0.18, 0);
+            break;
+
+          case 'sniper_charge':
+            this._osc('sine', 520, 1480, 0.28, 0.10, 0);
+            this._osc('triangle', 1040, 2100, 0.22, 0.06, 0.05);
+            break;
+
+          case 'boss_burrow':
+            this._osc('sawtooth', 110, 32, 0.38, 0.28, 0);
+            this._noise(0.36, 0.32, 'lowpass', 480, 75, 1.3, 0);
+            break;
+
+          case 'boss_shield':
+            this._osc('sine', 880, 1320, 0.22, 0.16, 0);
+            this._osc('triangle', 1320, 1760, 0.26, 0.12, 0.04);
+            break;
+
+          case 'shield_block':
+            this._osc('square', 680, 980, 0.07, 0.14, 0);
+            this._noise(0.05, 0.14, 'highpass', 2400, 1800, 1.0, 0);
+            break;
+
+          case 'summon':
+            this._osc('triangle', 392, 587.3, 0.12, 0.13, 0);
+            this._osc('sine', 587.3, 880, 0.16, 0.12, 0.07);
+            break;
+
+          case 'meteor':
+            this._osc('sawtooth', 620, 110, 0.26, 0.18, 0);
+            this._noise(0.26, 0.28, 'lowpass', 1200, 140, 1.1, 0.08);
+            break;
+
+          case 'ice_shatter':
+            this._noise(0.14, 0.22, 'highpass', 3200, 1400, 1.8, 0);
+            this._osc('triangle', 1480, 720, 0.12, 0.13, 0);
+            break;
+
+          case 'dash':
+            this._noise(0.10, 0.18, 'bandpass', 1800, 520, 1.2, 0);
+            this._osc('triangle', 320, 640, 0.08, 0.10, 0);
+            break;
+
           default:
             this._osc('triangle', 440, 220, 0.06, 0.12);
             break;

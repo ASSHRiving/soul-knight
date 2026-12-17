@@ -1031,6 +1031,679 @@
           '................'
         ]
       ]
+    },
+
+    // ── Dedicated Volcano Mage + 15 New Biome Enemies (16x16, 2 frames) ──
+    volcano_mage: {
+      palette: { o: OUTLINE, r: '#b91c1c', R: '#7f1d1d', f: '#f97316', y: '#fde047', s: '#451a03', h: '#fffbeb' },
+      frames: [
+        [
+          '......oooo......',
+          '.....orrrro.....',
+          '....orRrrRro....',
+          '...orrrrrrrro...',
+          '...oRssssssRo...',
+          '...osyyssyyso...',
+          '...osssssssso...',
+          '....ooRRRRoo.oy.',
+          '...orrrffrrrofy.',
+          '..orRrrffrrRofy.',
+          '..orRrrrrrrRofo.',
+          '..oRrrrrrrrrRso.',
+          '..oRRrrrrrrRRso.',
+          '...ooRooooRoo...',
+          '...oRRo..oRRo...',
+          '...ooo....ooo...'
+        ],
+        [
+          '................',
+          '......oooo......',
+          '.....orrrro.....',
+          '....orRrrRro....',
+          '...orrrrrrrro...',
+          '...oRssssssRo...',
+          '...oshysshyso...',
+          '...osssssssso.h.',
+          '....ooRRRRoo.fy.',
+          '...orrrffrrrofy.',
+          '..orRrrffrrRofo.',
+          '..orRrrrrrrRoso.',
+          '..oRrrrrrrrrRso.',
+          '...ooRooooRoo...',
+          '..oRRo....oRRo..',
+          '..ooo......ooo..'
+        ]
+      ]
+    },
+
+    goblin_shaman: {
+      palette: { o: OUTLINE, g: '#22c55e', G: '#15803d', b: '#92400e', y: '#facc15', r: '#ef4444', l: '#a3e635', h: '#ffffff' },
+      frames: [
+        [
+          '...oo......oo...',
+          '..oyyo.oo.oyyo..',
+          '...oyobbbboyo...',
+          '...oobbbbbboo...',
+          '..ogobryyrbogo..',
+          '..oggobbbboGgo..',
+          '...ooGGGGGGoo.o.',
+          '...oGggyyggGolo.',
+          '..oGgggyygggGlo.',
+          '..oGggggggggGbo.',
+          '...oGGggggGGobo.',
+          '...oGGggggGGobo.',
+          '....ooGooGoo.bo.',
+          '....oGGo.oGGo...',
+          '....ooo...ooo...',
+          '................'
+        ],
+        [
+          '....oo....oo....',
+          '...oyyo..oyyo...',
+          '...oyobbbboyo...',
+          '...oobbbbbboo...',
+          '..ogobryyrbogo..',
+          '..oggobbbboGgo..',
+          '...ooGGGGGGoo.h.',
+          '...oGggyyggGolo.',
+          '..oGgggyygggGlo.',
+          '..oGggggggggGbo.',
+          '...oGGggggGGobo.',
+          '...oGGggggGGobo.',
+          '....ooGooGoo.bo.',
+          '...oGGo...oGGo..',
+          '...ooo.....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    goblin_giant: {
+      palette: { o: OUTLINE, g: '#16a34a', G: '#14532d', l: '#4ade80', b: '#78350f', B: '#451a03', s: '#cbd5e1', y: '#fde047' },
+      frames: [
+        [
+          '....oooooooo....',
+          '...ogllllllgo...',
+          '..oggggggggggo..',
+          '..oggoyggoyggo..',
+          '..oggggggggggo..',
+          '..oGGgoooogGGo..',
+          '.ooGGGGGGGGGGoo.',
+          'obbbGGGGGGGGgggo',
+          'obBbGGllllGGggGo',
+          'obsbGGggggGGggGo',
+          'obBbGGggggGGgGGo',
+          'obbbGGGGGGGGGGGo',
+          '.oooGGGooGGGooo.',
+          '...oGGGo.oGGGo..',
+          '...oBBBo.oBBBo..',
+          '...oooo...oooo..'
+        ],
+        [
+          '................',
+          '....oooooooo....',
+          '...ogllllllgo...',
+          '..oggggggggggo..',
+          '..oggoyggoyggo..',
+          '..oggggggggggo..',
+          '.ooGGgoooogGGoo.',
+          'obbbGGGGGGGGgggo',
+          'obBbGGllllGGggGo',
+          'obsbGGggggGGggGo',
+          'obBbGGggggGGgGGo',
+          'obbbGGGGGGGGGGGo',
+          '.oooGGGooGGGooo.',
+          '..oGGGo...oGGGo.',
+          '..oBBBo...oBBBo.',
+          '..oooo.....oooo.'
+        ]
+      ]
+    },
+
+    forest_archer: {
+      palette: { o: OUTLINE, g: '#4d7c0f', G: '#365314', l: '#a3e635', b: '#92400e', y: '#fde047', s: '#1e293b', h: '#ffffff' },
+      frames: [
+        [
+          '.....oooooo.....',
+          '....ogllllgo....',
+          '...oggggggggo...',
+          '...oGssssssGo.o.',
+          '...osyssyssGo.bo',
+          '...osssssssGobo.',
+          '....ooGGGGoo.bo.',
+          '...oggggggggobho',
+          '..ogGggllggGobyo',
+          '..oGGggggggGobo.',
+          '...oGGggggGGo.bo',
+          '....oGGggGGo..o.',
+          '....ooGooGoo....',
+          '....oGGo.oGGo...',
+          '....ooo...ooo...',
+          '................'
+        ],
+        [
+          '................',
+          '.....oooooo.....',
+          '....ogllllgo....',
+          '...oggggggggo...',
+          '...oGssssssGo.o.',
+          '...osyssyssGo.bo',
+          '...osssssssGobo.',
+          '....ooGGGGoo.bo.',
+          '...oggggggggobho',
+          '..ogGggllggGobyo',
+          '..oGGggggggGobo.',
+          '...oGGggggGGo.bo',
+          '....ooGooGoo..o.',
+          '...oGGo...oGGo..',
+          '...ooo.....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    vine_crawler: {
+      palette: { o: OUTLINE, g: '#65a30d', G: '#3f6212', l: '#bef264', r: '#ef4444', y: '#fde047', p: '#a855f7' },
+      frames: [
+        [
+          '................',
+          '................',
+          '....ooo..ooo....',
+          '...ogggoogggo...',
+          '..ogllggggllgo..',
+          '..ogryggggyggo..',
+          '.ooggggggggggoo.',
+          'ogGgggppppgggGgo',
+          'oGGggggggggggGGo',
+          '.ooGGggggggGGoo.',
+          '..ogGGoGGGoGgo..',
+          '.oGGo.oGGo.oGGo.',
+          '.ooo...oo...ooo.',
+          '................',
+          '................',
+          '................'
+        ],
+        [
+          '................',
+          '................',
+          '.....oooooo.....',
+          '...ooggggggoo...',
+          '..ogllggggllgo..',
+          '..ogryggggyggo..',
+          '.ooggggggggggoo.',
+          'ogGgggppppgggGgo',
+          'oGGggggggggggGGo',
+          '.ooGGggggggGGoo.',
+          '.oGGo.oGGo.oGGo.',
+          'oGGo...oo...oGGo',
+          'ooo..........ooo',
+          '................',
+          '................',
+          '................'
+        ]
+      ]
+    },
+
+    mushroom_sporer: {
+      palette: { o: OUTLINE, p: '#9333ea', P: '#581c87', l: '#e9d5ff', c: '#fef3c7', C: '#d6d3d1', y: '#fde047' },
+      frames: [
+        [
+          '....oooooooo....',
+          '..oopplllpppoo..',
+          '.opllppppppplpo.',
+          '.opppppppplpppo.',
+          'oppplppppppplppo',
+          'oPPppppppppppPPo',
+          '.ooPPPPPPPPPPoo.',
+          '...ooccccccCoo..',
+          '...ocoyccyocCo..',
+          '...occcccccCCo..',
+          '...oCccccccCCo..',
+          '....oCCccCCCo...',
+          '....ooCooCoo....',
+          '....oCCo.oCCo...',
+          '....ooo...ooo...',
+          '................'
+        ],
+        [
+          '................',
+          '....oooooooo....',
+          '..oopplllpppoo..',
+          '.opllppppppplpo.',
+          '.opppppppplpppo.',
+          'oppplppppppplppo',
+          'oPPppppppppppPPo',
+          '.ooPPPPPPPPPPoo.',
+          '...ooccccccCoo..',
+          '...ocoyccyocCo..',
+          '...occcccccCCo..',
+          '...oCccccccCCo..',
+          '....ooCooCoo....',
+          '...oCCo...oCCo..',
+          '...ooo.....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    skeleton_shield: {
+      palette: { o: OUTLINE, w: '#f1f5f9', W: '#94a3b8', d: '#334155', c: '#38bdf8', C: '#0284c7', h: '#ffffff' },
+      frames: [
+        [
+          '.....oooooo.....',
+          '....owwwwwwo....',
+          '...owwwwwwwwo...',
+          '...owdowwodwo...',
+          '...owwwwwwwwo...',
+          '....oowddwoo....',
+          '.ooo..oWWo..oo..',
+          'ochcoowWWwooWwo.',
+          'ocCcoWwwwwWWwWo.',
+          'ochcoWwwwwWWwWo.',
+          'ocCcoWWwwWWWoo..',
+          'ocCco.oWWo......',
+          '.ooo..oWWo......',
+          '.....oWWoWwo....',
+          '.....ooo.ooo....',
+          '................'
+        ],
+        [
+          '................',
+          '.....oooooo.....',
+          '....owwwwwwo....',
+          '...owwwwwwwwo...',
+          '...owdowwodwo...',
+          '...owwwwwwwwo...',
+          '.ooo.oowddwoo...',
+          'ochcoowWWwooWwo.',
+          'ocCcoWwwwwWWwWo.',
+          'ochcoWwwwwWWwWo.',
+          'ocCcoWWwwWWWoo..',
+          'ocCco.oWWo......',
+          '.ooo..oWWo......',
+          '....oWWo..oWwo..',
+          '....ooo....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    ice_golem: {
+      palette: { o: OUTLINE, c: '#38bdf8', C: '#0369a1', l: '#bae6fd', h: '#ffffff', d: '#0c4a6e' },
+      frames: [
+        [
+          '...oooooooooo...',
+          '..oclhhhhhhlco..',
+          '.ocllccccccclco.',
+          '.occdhccchdcco..',
+          '.occcccccccccco.',
+          'ooCCccccccccCCoo',
+          'oCllCCchhcCCllCo',
+          'oCccCCchhcCCccCo',
+          'oCCCccccccccCCCo',
+          'oCdCccccccccCdCo',
+          '.ooCCCccccCCCoo.',
+          '..oCCCccccCCCo..',
+          '..oCCCo..oCCCo..',
+          '..oCddo..oCddo..',
+          '..oooo....oooo..',
+          '................'
+        ],
+        [
+          '................',
+          '...oooooooooo...',
+          '..oclhhhhhhlco..',
+          '.ocllccccccclco.',
+          '.occdhccchdcco..',
+          '.occcccccccccco.',
+          'ooCCccccccccCCoo',
+          'oCllCCchhcCCllCo',
+          'oCccCCchhcCCccCo',
+          'oCCCccccccccCCCo',
+          'oCdCccccccccCdCo',
+          '.ooCCCccccCCCoo.',
+          '.oCCCo....oCCCo.',
+          '.oCddo....oCddo.',
+          '.oooo......oooo.',
+          '................'
+        ]
+      ]
+    },
+
+    snow_wolf: {
+      palette: { o: OUTLINE, w: '#f8fafc', W: '#cbd5e1', c: '#38bdf8', d: '#475569', h: '#ffffff' },
+      frames: [
+        [
+          '................',
+          '................',
+          '..oo......oo....',
+          '.owwo....owwo...',
+          '.owwwoooowwwo...',
+          '..owwwwwwwwwo...',
+          '..owcwwwwcwwo...',
+          '.owwwwwdwwwwwo..',
+          'owWWwwwwwwwwWwo.',
+          'owWWwwwwwwwwWWwo',
+          '.ooWWWWWWWWWWoo.',
+          '..oWWo....oWWo..',
+          '.oWWo......oWWo.',
+          '.ooo........ooo.',
+          '................',
+          '................'
+        ],
+        [
+          '................',
+          '..oo......oo....',
+          '.owwo....owwo...',
+          '.owwwoooowwwo...',
+          '..owwwwwwwwwo...',
+          '..owcwwwwcwwo...',
+          '.owwwwwdwwwwwo..',
+          'owWWwwwwwwwwWwo.',
+          'owWWwwwwwwwwWWwo',
+          '.ooWWWWWWWWWWoo.',
+          '...oWWo..oWWo...',
+          '..oWWo....oWWo..',
+          '..ooo......ooo..',
+          '................',
+          '................',
+          '................'
+        ]
+      ]
+    },
+
+    crystal_sniper: {
+      palette: { o: OUTLINE, c: '#06b6d4', C: '#155e75', l: '#a5f3fc', h: '#ffffff', d: '#0f172a' },
+      frames: [
+        [
+          '.....oooooo.....',
+          '....ocllllco....',
+          '...occcccccco...',
+          '...oCddddddCo...',
+          '...odhddddhdo...',
+          '...oddddddddo...',
+          '....ooCCCCoo....',
+          '...occccccccoooo',
+          '..ocCccclccCchlo',
+          '..oCCccccccCoooo',
+          '...oCCccccCCo...',
+          '....oCCccCCo....',
+          '....ooCooCoo....',
+          '....oCCo.oCCo...',
+          '....ooo...ooo...',
+          '................'
+        ],
+        [
+          '................',
+          '.....oooooo.....',
+          '....ocllllco....',
+          '...occcccccco...',
+          '...oCddddddCo...',
+          '...odhddddhdo...',
+          '...oddddddddo...',
+          '....ooCCCCoo....',
+          '...occccccccoooo',
+          '..ocCccclccCchlo',
+          '..oCCccccccCoooo',
+          '...oCCccccCCo...',
+          '....ooCooCoo....',
+          '...oCCo...oCCo..',
+          '...ooo.....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    frost_wraith: {
+      palette: { o: OUTLINE, p: '#818cf8', P: '#3730a3', l: '#e0e7ff', c: '#38bdf8', h: '#ffffff' },
+      frames: [
+        [
+          '.....oooooo.....',
+          '....opllllpo....',
+          '...oppppppppo...',
+          '..opPPppppPPpo..',
+          '..opPhcppchPpo..',
+          '..oppppppppppo..',
+          '..oPPppccppPPo..',
+          '.opPPppppppPPpo.',
+          '.oPPppppppppPPo.',
+          '..oPPppppppPPo..',
+          '..oPppPppPppPo..',
+          '...oPo.oo.oPo...',
+          '....o......o....',
+          '................',
+          '................',
+          '................'
+        ],
+        [
+          '................',
+          '.....oooooo.....',
+          '....opllllpo....',
+          '...oppppppppo...',
+          '..opPPppppPPpo..',
+          '..opPhcppchPpo..',
+          '..oppppppppppo..',
+          '..oPPppccppPPo..',
+          '.opPPppppppPPpo.',
+          '.oPPppppppppPPo.',
+          '..oPPppppppPPo..',
+          '...oPppPppPPo...',
+          '..oPo..oo..oPo..',
+          '...o........o...',
+          '................',
+          '................'
+        ]
+      ]
+    },
+
+    magma_golem: {
+      palette: { o: OUTLINE, d: '#292524', D: '#1c1917', r: '#dc2626', f: '#f97316', y: '#fde047' },
+      frames: [
+        [
+          '...oooooooooo...',
+          '..odddffdddddo..',
+          '.odddfyffdddddo.',
+          '.oddyyddddyydo..',
+          '.oddddddddddddo.',
+          'ooDDddfrrfddDDoo',
+          'oDddDDfyyfDDddDo',
+          'oDfrDDfyyfDDrfDo',
+          'oDDDddfrrfddDDDo',
+          'oDddddddddddddDo',
+          '.ooDDDddddDDDoo.',
+          '..oDDDddddDDDo..',
+          '..oDDDo..oDDDo..',
+          '..oDffo..oDffo..',
+          '..oooo....oooo..',
+          '................'
+        ],
+        [
+          '................',
+          '...oooooooooo...',
+          '..odddffdddddo..',
+          '.odddfyffdddddo.',
+          '.oddyyddddyydo..',
+          '.oddddddddddddo.',
+          'ooDDddfrrfddDDoo',
+          'oDddDDfyyfDDddDo',
+          'oDfrDDfyyfDDrfDo',
+          'oDDDddfrrfddDDDo',
+          'oDddddddddddddDo',
+          '.ooDDDddddDDDoo.',
+          '.oDDDo....oDDDo.',
+          '.oDffo....oDffo.',
+          '.oooo......oooo.',
+          '................'
+        ]
+      ]
+    },
+
+    hell_imp: {
+      palette: { o: OUTLINE, r: '#ef4444', R: '#991b1b', f: '#f97316', y: '#fde047', d: '#1c1917' },
+      frames: [
+        [
+          '...oo......oo...',
+          '...odo....odo...',
+          '....oorrrroo....',
+          '....orrrrrro....',
+          '.oo.oryrryro.oo.',
+          'oRroorrrrrroorRo',
+          'oRRroRrrrrRorRRo',
+          '.oRroRfffrRorRo.',
+          '..oooRrrrrRooo..',
+          '....oRRrrRRo....',
+          '....ooRooRoo....',
+          '....oRRo.oRRo...',
+          '....ooo...ooo...',
+          '................',
+          '................',
+          '................'
+        ],
+        [
+          '................',
+          '...oo......oo...',
+          '...odo....odo...',
+          '....oorrrroo....',
+          '....orrrrrro....',
+          '....oryrryro....',
+          '.oo.orrrrrro.oo.',
+          'oRrooRrrrrRoorRo',
+          'oRRroRfffrRorRRo',
+          '.oRroRrrrrRorRo.',
+          '..oooRRrrRRooo..',
+          '....ooRooRoo....',
+          '...oRRo...oRRo..',
+          '...ooo.....ooo..',
+          '................',
+          '................'
+        ]
+      ]
+    },
+
+    ash_sniper: {
+      palette: { o: OUTLINE, d: '#44403c', D: '#1c1917', r: '#ef4444', f: '#f97316', y: '#fde047' },
+      frames: [
+        [
+          '.....oooooo.....',
+          '....oddddddo....',
+          '...oddddddddo...',
+          '...oDDDDDDDDoo..',
+          '...oDrDDDDDrDo..',
+          '...oDDDDDDDDDo..',
+          '....ooDDDDoo....',
+          '...oddddddddoooo',
+          '..odDddffddDdfyo',
+          '..oDDddddddDoooo',
+          '...oDDddddDDo...',
+          '....oDDddDDo....',
+          '....ooDooDoo....',
+          '....oDDo.oDDo...',
+          '....ooo...ooo...',
+          '................'
+        ],
+        [
+          '................',
+          '.....oooooo.....',
+          '....oddddddo....',
+          '...oddddddddo...',
+          '...oDDDDDDDDoo..',
+          '...oDrDDDDDrDo..',
+          '...oDDDDDDDDDo..',
+          '....ooDDDDoo....',
+          '...oddddddddoooo',
+          '..odDddffddDdfyo',
+          '..oDDddddddDoooo',
+          '...oDDddddDDo...',
+          '....ooDooDoo....',
+          '...oDDo...oDDo..',
+          '...ooo.....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    flame_summoner: {
+      palette: { o: OUTLINE, r: '#b91c1c', R: '#450a0a', f: '#f97316', y: '#fde047', h: '#fffbeb' },
+      frames: [
+        [
+          '..oo........oo..',
+          '..oyo..oo..oyo..',
+          '...ooorrrrooo...',
+          '...orrrrrrrro...',
+          '...oRrrrrrrRo...',
+          '...oRryrryrRo...',
+          '...oRrrrrrrRo.y.',
+          '....ooRRRRoo.fy.',
+          '..oorrrffrrrohy.',
+          '..oRRrrffrrRofo.',
+          '..oRRrrrrrrRo.o.',
+          '...oRRrrrrRRo...',
+          '...oRRrrrrRRo...',
+          '....ooRooRoo....',
+          '....oRRo.oRRo...',
+          '....ooo...ooo...'
+        ],
+        [
+          '................',
+          '..oo........oo..',
+          '..oyo..oo..oyo..',
+          '...ooorrrrooo...',
+          '...orrrrrrrro...',
+          '...oRryrryrRo.h.',
+          '...oRrrrrrrRofy.',
+          '....ooRRRRoo.fy.',
+          '..oorrrffrrrofo.',
+          '..oRRrrffrrRo.o.',
+          '..oRRrrrrrrRo...',
+          '...oRRrrrrRRo...',
+          '....ooRooRoo....',
+          '...oRRo...oRRo..',
+          '...ooo.....ooo..',
+          '................'
+        ]
+      ]
+    },
+
+    obsidian_sentinel: {
+      palette: { o: OUTLINE, d: '#292524', D: '#1c1917', s: '#57534e', r: '#ef4444', y: '#fde047', h: '#ffffff' },
+      frames: [
+        [
+          '.....oooooo.....',
+          '....osssssso....',
+          '...osddddddso...',
+          '..osddddddddso..',
+          '..oDddrrrrddDo..',
+          '..oDdrryyrrdDo..',
+          '..oDdrryhrrdDo..',
+          '..oDddrrrrddDo..',
+          '..oDDddddddDDo..',
+          '...oDDddddDDo...',
+          '....oDDddDDo....',
+          '.....ooDDoo.....',
+          '......oroo......',
+          '.......oo.......',
+          '................',
+          '................'
+        ],
+        [
+          '................',
+          '.....oooooo.....',
+          '....osssssso....',
+          '...osddddddso...',
+          '..osddddddddso..',
+          '..oDddrrrrddDo..',
+          '..oDdrryhrrdDo..',
+          '..oDdrryyrrdDo..',
+          '..oDddrrrrddDo..',
+          '..oDDddddddDDo..',
+          '...oDDddddDDo...',
+          '....oDDddDDo....',
+          '.....ooDDoo.....',
+          '......oyoo......',
+          '.......oo.......',
+          '................'
+        ]
+      ]
     }
   };
 
@@ -1227,6 +1900,124 @@
           '.....oDDo......oDDo.....',
           '....ofrDo......oDrfo....',
           '....oooo........oooo....',
+          '........................',
+          '........................'
+        ]
+      ]
+    },
+
+    // ── Dedicated Biome 2 Boss: Crystal Crab (24x24, 2 frames) ──
+    crystal_crab: {
+      palette: { o: OUTLINE, c: '#38bdf8', C: '#0284c7', d: '#0c4a6e', l: '#bae6fd', h: '#ffffff', y: '#fde047', r: '#f43f5e' },
+      frames: [
+        [
+          '........oo....oo........',
+          '.......olco..oclo.......',
+          '......oclco..oclco......',
+          '..oo..occcoooooccco..oo.',
+          '.oclcoocllcccccllcooclco',
+          'ochlcoocllhccchllcooclho',
+          'ocllcooccccccccccCcoCllo',
+          'ocCccoocCCccccCCcCcoCCco',
+          '.ocCCoocCdrCCrdCcCooCCo.',
+          '..oCCoocCdyCCydCcCooCo..',
+          '...ooocCCccccccCCcooo...',
+          '....ooCCCccccccCCCoo....',
+          '...oCCcCCCccccCCCcCCo...',
+          '..oCCo.oCCCCCCCCo.oCCo..',
+          '.oCCo...ooCCCCoo...oCCo.',
+          '.oCdo..oCCo..oCCo..odCo.',
+          '.ooo..oCCo....oCCo..ooo.',
+          '.....oCdo......odCo.....',
+          '.....ooo........ooo.....',
+          '........................',
+          '........................',
+          '........................',
+          '........................',
+          '........................'
+        ],
+        [
+          '........................',
+          '........oo....oo........',
+          '.......olco..oclo.......',
+          '..oo..oclco..oclco..oo..',
+          '.oclcoocccooooocccooclco',
+          'ochlcoocllhccchllcooclho',
+          'ocllcooccccccccccCcoCllo',
+          'ocCccoocCCccccCCcCcoCCco',
+          '.ocCCoocCdrCCrdCcCooCCo.',
+          '..oCCoocCdyCCydCcCooCo..',
+          '...ooocCCccccccCCcooo...',
+          '....ooCCCccccccCCCoo....',
+          '..oCCcoCCCccccCCCocCCo..',
+          '.oCCo..oCCCCCCCCo..oCCo.',
+          'oCCo....ooCCCCoo....oCCo',
+          'oCdo...oCCo..oCCo...odCo',
+          'ooo...oCdo....odCo...ooo',
+          '......ooo......ooo......',
+          '........................',
+          '........................',
+          '........................',
+          '........................',
+          '........................',
+          '........................'
+        ]
+      ]
+    },
+
+    // ── Dedicated Biome 3 Boss: Volcanic Sandworm (24x24, 2 frames) ──
+    volcanic_sandworm: {
+      palette: { o: OUTLINE, d: '#44403c', D: '#1c1917', r: '#dc2626', R: '#7f1d1d', f: '#f97316', y: '#fde047', h: '#fffbeb' },
+      frames: [
+        [
+          '.......oooooooooo.......',
+          '.....oodddffffdddoo.....',
+          '....odddffyyyyffdddo....',
+          '...oddffyyhhhhhyyffdo...',
+          '..oddfyyrDDDDDDryyfddo..',
+          '..oddfyrDDhDDhDDrffddo..',
+          '..oDDfyrDDDDDDDDryfDDo..',
+          '..oDDfyyrrDDDDrrryfDDo..',
+          '...oDDffyyyyyyyyffDDo...',
+          '....ooDDffffffffDDoo....',
+          '...ooDDDddddddddDDDoo...',
+          '..oDDdddrrrrrrrrdddDDo..',
+          '..oDDddffyyyyyyffddDDo..',
+          '...oDDddddrrrrddddDDo...',
+          '....ooDDDddddddDDDoo....',
+          '...ooDDddrrffrrddDDoo...',
+          '..oDDdddffyyyyffdddDDo..',
+          '..oDDddddrrrrrrddddDDo..',
+          '...ooDDDddddddddDDDoo...',
+          '....oooDDdrrrrdDDooo....',
+          '......ooDDffffDDoo......',
+          '.......oooooooooo.......',
+          '........................',
+          '........................'
+        ],
+        [
+          '........................',
+          '.......oooooooooo.......',
+          '.....oodddffffdddoo.....',
+          '....odddffyyyyffdddo....',
+          '...oddffyyhhhhhyyffdo...',
+          '..oddfyyrDDDDDDryyfddo..',
+          '..oddfyrDDyDDyDDrffddo..',
+          '..oDDfyrDDDDDDDDryfDDo..',
+          '..oDDfyyrrDDDDrrryfDDo..',
+          '...oDDffyyyyyyyyffDDo...',
+          '....ooDDffffffffDDoo....',
+          '..ooDDDddddddddddDDDoo..',
+          '.oDDdddrrrrrrrrrrdddDDo.',
+          '.oDDddffyyyyyyyyffddDDo.',
+          '..oDDddddrrrrrrddddDDo..',
+          '...ooDDDddddddddDDDoo...',
+          '..ooDDddrrffffrrddDDoo..',
+          '.oDDdddffyyyyyyffdddDDo.',
+          '..oDDddddrrrrrrddddDDo..',
+          '...ooDDDddddddddDDDoo...',
+          '.....ooDDdrrrrdDDoo.....',
+          '.......oooooooooo.......',
           '........................',
           '........................'
         ]
@@ -2428,6 +3219,8 @@
     if (isBoss || bossId) {
       const bk = String(bossId || enemyType || '').toLowerCase();
       if (BAKED.bosses[bk]) return { isBoss: true, key: bk };
+      if (bk.indexOf('crab') >= 0 || bk.indexOf('crystal') >= 0) return { isBoss: true, key: 'crystal_crab' };
+      if (bk.indexOf('worm') >= 0 || bk.indexOf('volcanic') >= 0) return { isBoss: true, key: 'volcanic_sandworm' };
       if (bk.indexOf('snow') >= 0 || bk.indexOf('yeti') >= 0 || bk.indexOf('ice') >= 0) return { isBoss: true, key: 'snowman_king' };
       if (bk.indexOf('volcano') >= 0 || bk.indexOf('overlord') >= 0 || bk.indexOf('demon') >= 0 || bk.indexOf('lava') >= 0) return { isBoss: true, key: 'volcano_overlord' };
       return { isBoss: true, key: 'goblin_priest' };
@@ -2435,10 +3228,11 @@
     const k = String(enemyType || 'goblin').toLowerCase();
     if (BAKED.bosses[k]) return { isBoss: true, key: k };
     if (BAKED.enemies[k]) return { isBoss: false, key: k };
+    if (k.indexOf('ice_mage') >= 0 || k.indexOf('ice_wiz') >= 0 || k.indexOf('frost_wiz') >= 0 || k.indexOf('wizard') >= 0) return { isBoss: false, key: 'ice_wizard' };
+    if (k.indexOf('volcano_mage') >= 0) return { isBoss: false, key: 'volcano_mage' };
     if (k.indexOf('boar') >= 0) return { isBoss: false, key: 'boar' };
     if (k.indexOf('slime') >= 0) return { isBoss: false, key: 'slime' };
     if (k.indexOf('skel') >= 0) return { isBoss: false, key: 'skeleton' };
-    if (k.indexOf('ice_wiz') >= 0 || k.indexOf('frost_wiz') >= 0 || k.indexOf('wizard') >= 0) return { isBoss: false, key: 'ice_wizard' };
     if (k.indexOf('frost') >= 0 || k.indexOf('ice_knight') >= 0) return { isBoss: false, key: 'frost_knight' };
     if (k.indexOf('bat') >= 0) return { isBoss: false, key: 'bat' };
     if (k.indexOf('bomb') >= 0 || k.indexOf('miner') >= 0) return { isBoss: false, key: 'bomber' };
@@ -2536,31 +3330,44 @@
     const phase = animPhase || 0;
     const frameIdx = Math.floor(Math.abs(phase) * 2.4) % 2;
     const scaleMult = resolved.isBoss ? 1.0 : (isElite ? 1.22 : 1.0);
-    const isFlying = resolved.key === 'bat';
-    const bob = freeze ? 0 : (isFlying ? Math.sin(phase * 4) * 3.5 : -Math.abs(Math.sin(phase * 3.6)) * (resolved.isBoss ? 2.5 : 1.8));
+    const isFlying = resolved.key === 'bat' || resolved.key === 'frost_wraith' || resolved.key === 'hell_imp' || resolved.key === 'obsidian_sentinel';
+    const bob = freeze ? 0 : (isFlying ? Math.sin(phase * 4) * 3.8 : -Math.abs(Math.sin(phase * 3.6)) * (resolved.isBoss ? 2.5 : 1.8));
 
     // Ground shadow
     const shadowY = y + (resolved.isBoss ? 28 : 13 * scaleMult);
-    drawShadow(ctx, x, shadowY, resolved.isBoss ? 26 : 11 * scaleMult, resolved.isBoss ? 9 : 4.5 * scaleMult, 0.38);
+    drawShadow(ctx, x, shadowY, resolved.isBoss ? 27 : 11 * scaleMult, resolved.isBoss ? 9.5 : 4.5 * scaleMult, 0.42);
 
     // Elite or Boss ground aura ring
+    const pulse = 0.5 + 0.5 * Math.sin(phase * 1.4);
     if (isElite && !resolved.isBoss) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = `rgba(250, 204, 21, ${(0.45 + pulse * 0.35).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(x, shadowY, 15, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, shadowY, 15 + pulse * 2, 6 + pulse * 0.8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(x, shadowY, 12.5, 4.8, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     } else if (resolved.isBoss) {
       ctx.save();
-      const auraCol = resolved.key === 'snowman_king'
-        ? 'rgba(56, 189, 248, 0.45)'
-        : (resolved.key === 'volcano_overlord' ? 'rgba(249, 115, 22, 0.5)' : 'rgba(34, 197, 94, 0.45)');
+      const isIceBoss = resolved.key === 'snowman_king' || resolved.key === 'crystal_crab';
+      const isFireBoss = resolved.key === 'volcano_overlord' || resolved.key === 'volcanic_sandworm';
+      const auraCol = isIceBoss
+        ? `rgba(56, 189, 248, ${(0.45 + pulse * 0.32).toFixed(2)})`
+        : (isFireBoss ? `rgba(249, 115, 22, ${(0.48 + pulse * 0.32).toFixed(2)})` : `rgba(34, 197, 94, ${(0.45 + pulse * 0.32).toFixed(2)})`);
       ctx.strokeStyle = auraCol;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.ellipse(x, shadowY, 31, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, shadowY, 32 + pulse * 3, 11.5 + pulse * 1.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(x, shadowY, 25, 8.5, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }

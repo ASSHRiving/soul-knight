@@ -1005,6 +1005,14 @@
         world.spikes.push(spikeObj);
       }
     }
+
+    // 5. Flanking wall torches in combat rooms (non-blocking atmospheric decor)
+    if (Array.isArray(world.decor)) {
+      world.decor.push(
+        { type: 'torch', x: (room.tx + 2.2) * TILE, y: (room.ty + 0.6) * TILE },
+        { type: 'torch', x: (room.tx + room.tw - 2.2) * TILE, y: (room.ty + 0.6) * TILE }
+      );
+    }
   }
 
   function populateBossRoom(room, world, nextObs) {
@@ -1063,6 +1071,16 @@
       };
       room.obstacles.push(barrel);
       world.obstacles.push(barrel);
+    }
+
+    // Corner atmospheric wall torches (non-blocking decor)
+    if (Array.isArray(world.decor)) {
+      world.decor.push(
+        { type: 'torch', x: (room.tx + 2.5) * TILE, y: (room.ty + 0.6) * TILE },
+        { type: 'torch', x: (room.tx + room.tw - 2.5) * TILE, y: (room.ty + 0.6) * TILE },
+        { type: 'torch', x: (room.tx + 2.5) * TILE, y: (room.ty + room.th - 0.8) * TILE },
+        { type: 'torch', x: (room.tx + room.tw - 2.5) * TILE, y: (room.ty + room.th - 0.8) * TILE }
+      );
     }
   }
 

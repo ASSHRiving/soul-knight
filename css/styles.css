@@ -1480,6 +1480,59 @@ button:focus-visible {
 }
 
 /* ==========================================================================
+   8b. VISUAL DEPTH & ARCADE POLISH ENHANCEMENTS
+   ========================================================================== */
+
+.status-panel {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.bar-fill.hp,
+.bar-fill.shield,
+.bar-fill.energy,
+#boss-fill {
+  position: relative;
+  overflow: hidden;
+}
+
+.bar-fill.hp::after,
+.bar-fill.shield::after,
+.bar-fill.energy::after,
+#boss-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 52% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+#boss-bar-wrap {
+  filter: drop-shadow(0 6px 18px rgba(239, 68, 68, 0.35));
+}
+
+.weapon-slot.active {
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.52),
+    0 0 22px rgba(245, 185, 66, 0.28),
+    inset 0 1px 0 rgba(255, 248, 220, 0.35);
+}
+
+#skill-btn-hud {
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.58),
+    0 0 20px rgba(245, 185, 66, 0.24),
+    inset 0 2px 2px rgba(255, 255, 255, 0.28);
+}
+
+.buff-card {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
    9. RESPONSIVE FALLBACK FOR SMALL VIEWPORTS
    ========================================================================== */
 

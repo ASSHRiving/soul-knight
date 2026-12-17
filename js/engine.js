@@ -804,14 +804,25 @@
 
   function damageEnemy(e, amount, isCrit, src, kbAngle, kbForce) {
     if (!e || e.hp <= 0) return;
-    const dmg = Math.max(1, Math.round(amount));
+    if (e.burrowed > 0) return;
+    if (e.crystalShield > 0) {
+      const heal = Math.min(10, e.maxHp - e.hp);
+      if (heal > 0) e.hp += heal;
+      AUDIO.play('boss_shield');
+      VFX.spawnParticles(e.x, e.y, '#67e8f9', 8, 120);
+      VFX.addFloatText(e.x, e.y - e.r - 10, heal > 0 ? `+${heal}` : '吸收!', '#67e8f9', false);
+      if (e.isBoss && dom.bossFill) dom.bossFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+      return;
+    }
+    const blocked = e.shieldActive > 0;
+    const dmg = Math.max(1, Math.round(blocked ? amount * 0.4 : amount));
     e.hp -= dmg;
     e.flash = isCrit ? 0.16 : 0.12;
-    AUDIO.play(isCrit ? 'crit' : 'hit');
-    VFX.spawnParticles(e.x, e.y, isCrit ? '#fde047' : '#fff7ed', isCrit ? 9 : 5, isCrit ? 155 : 95);
+    AUDIO.play(blocked ? 'shield_block' : (isCrit ? 'crit' : 'hit'));
+    VFX.spawnParticles(e.x, e.y, blocked ? '#93c5fd' : (isCrit ? '#fde047' : '#fff7ed'), isCrit ? 9 : 5, isCrit ? 155 : 95);
     addShake(isCrit ? 5.5 : 2.2, isCrit ? 0.11 : 0.06);
     if (isCrit && hitstop < 0.032) hitstop = 0.032;
-    VFX.addFloatText(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 6, isCrit ? `${dmg}!` : `${dmg}`, isCrit ? '#fde047' : '#ffffff', isCrit);
+    VFX.addFloatText(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 6, blocked ? `${dmg}🛡️` : (isCrit ? `${dmg}!` : `${dmg}`), blocked ? '#93c5fd' : (isCrit ? '#fde047' : '#ffffff'), isCrit && !blocked);
     if (src) {
       if (src.freeze && Math.random() < (isCrit ? 0.65 : 0.28)) {
         e.freeze = Math.max(e.freeze, 1.8);
@@ -885,7 +896,11 @@
   }
 
   function killEnemy(e) {
-    VFX.spawnParticles(e.x, e.y, e.color || '#ef4444', e.isBoss ? 40 : 14, e.isBoss ? 220 : 120);
+    if (e.ai === 'bomber' && !e._bombed) {
+      e._bombed = true;
+      triggerExplosion(e.x, e.y, 64, 4, 'player');
+    }
+    VFX.spawnParticles(e.x, e.y, e.color || '#ef4444', e.isBoss ? 42 : 15, e.isBoss ? 230 : 125);
     addShake(e.isBoss ? 14 : 3.5, e.isBoss ? 0.4 : 0.08);
     hitstop = e.isBoss ? 0.09 : 0.016;
     runStats.kills++;
@@ -1966,9 +1981,10 @@
       if (e.isBoss) updateBossAI(e, dt, toP, dToP);
       else updateNormalEnemyAI(e, dt, toP, dToP);
 
-      if (dToP < e.r + player.r - 2) {
+      if (e.burrowed <= 0 && dToP < e.r + player.r - 2) {
         if (e.ai === 'bomber') {
-          triggerExplosion(e.x, e.y, 76, 20, 'player');
+          e._bombed = true;
+          triggerExplosion(e.x, e.y, 76, 5, 'player');
           e.hp = 0; killEnemy(e);
         } else {
           damagePlayer(e.dmg);
@@ -2004,38 +2020,121 @@
 
   function updateNormalEnemyAI(e, dt, toP, dToP) {
     const spd = e.speed * (e.poison > 0 ? 0.65 : 1);
-    if (e.ai === 'melee' || e.ai === 'charger' || e.ai === 'bomber') {
-      const mx = Math.cos(toP) * spd * dt, my = Math.sin(toP) * spd * dt;
-      if (world.isWalkable(e.x + mx, e.y, e.r)) e.x += mx;
-      if (world.isWalkable(e.x, e.y + my, e.r)) e.y += my;
-    } else if (e.ai !== 'turret') {
-      e.moveTimer -= dt;
-      if (e.moveTimer <= 0) {
-        e.moveTimer = 0.8 + Math.random() * 0.9;
-        const desired = dToP > 210 ? toP : (dToP < 110 ? toP + Math.PI : toP + (Math.random() < 0.5 ? 1.3 : -1.3));
-        e.vx = Math.cos(desired) * spd; e.vy = Math.sin(desired) * spd;
+
+    // Active dash / charge burst movement
+    if (e.dashTimer > 0) {
+      e.dashTimer -= dt;
+      const dSpd = spd * 2.35;
+      const mx = Math.cos(e.dashAng) * dSpd * dt, my = Math.sin(e.dashAng) * dSpd * dt;
+      if (world.isWalkable(e.x + mx, e.y, e.r)) e.x += mx; else e.dashTimer = 0;
+      if (world.isWalkable(e.x, e.y + my, e.r)) e.y += my; else e.dashTimer = 0;
+      if (Math.random() < 0.45) VFX.spawnParticles(e.x, e.y, e.bColor || '#fbbf24', 1, 40);
+      if (e.dashTimer <= 0 && e.enemyType === 'hell_imp') {
+        spawnEnemyBullet(e.x, e.y, toP, e.bSpeed || 250, e.dmg, e.bColor || '#fbbf24', 5);
       }
-      if (world.isWalkable(e.x + e.vx * dt, e.y, e.r)) e.x += e.vx * dt;
-      if (world.isWalkable(e.x, e.y + e.vy * dt, e.r)) e.y += e.vy * dt;
+      return;
     }
 
-    if (e.ai === 'shooter' || e.ai === 'burst' || e.ai === 'spread' || e.ai === 'radial' || e.ai === 'turret') {
+    // Shielder cycle: periodically raises front damage-reducing shield
+    if (e.ai === 'shielder') {
+      if (e.shieldActive > 0) {
+        e.shieldActive -= dt;
+        if (e.shieldActive <= 0) e.shieldCd = 2.6;
+      } else {
+        e.shieldCd = (e.shieldCd || 1.4) - dt;
+        if (e.shieldCd <= 0) {
+          e.shieldActive = 2.2;
+          AUDIO.play('shield_block');
+        }
+      }
+    }
+
+    // Movement by archetype
+    if (e.ai === 'melee' || e.ai === 'bomber' || e.ai === 'shielder') {
+      const moveMult = e.shieldActive > 0 ? 0.72 : 1;
+      const mx = Math.cos(toP) * spd * moveMult * dt, my = Math.sin(toP) * spd * moveMult * dt;
+      if (world.isWalkable(e.x + mx, e.y, e.r)) e.x += mx;
+      if (world.isWalkable(e.x, e.y + my, e.r)) e.y += my;
+    } else if (e.ai === 'charger' || e.ai === 'dasher') {
       if (e.windup > 0) {
         e.windup -= dt;
         if (e.windup <= 0) {
           e.windup = 0;
+          e.dashAng = e.windupAim !== undefined ? e.windupAim : toP;
+          e.dashTimer = e.ai === 'dasher' ? 0.30 : 0.42;
+          e.timer = e.fireCd;
+          AUDIO.play('dash');
+        }
+      } else {
+        const mx = Math.cos(toP) * spd * 0.82 * dt, my = Math.sin(toP) * spd * 0.82 * dt;
+        if (world.isWalkable(e.x + mx, e.y, e.r)) e.x += mx;
+        if (world.isWalkable(e.x, e.y + my, e.r)) e.y += my;
+        e.timer -= dt;
+        if (e.timer <= 0 && dToP < 240) {
+          e.windup = 0.32;
+          e.windupAim = toP;
+        }
+      }
+    } else if (e.ai !== 'turret') {
+      e.moveTimer -= dt;
+      if (e.moveTimer <= 0) {
+        e.moveTimer = 0.75 + Math.random() * 0.85;
+        const minDist = e.ai === 'sniper' || e.ai === 'summoner' ? 175 : 110;
+        const maxDist = e.ai === 'sniper' || e.ai === 'summoner' ? 290 : 210;
+        const desired = dToP > maxDist ? toP : (dToP < minDist ? toP + Math.PI : toP + (Math.random() < 0.5 ? 1.3 : -1.3));
+        e.vx = Math.cos(desired) * spd; e.vy = Math.sin(desired) * spd;
+      }
+      if (e.ai !== 'sniper' || e.windup <= 0) {
+        if (world.isWalkable(e.x + e.vx * dt, e.y, e.r)) e.x += e.vx * dt;
+        if (world.isWalkable(e.x, e.y + e.vy * dt, e.r)) e.y += e.vy * dt;
+      }
+    }
+
+    // Firing & special abilities (fixed: includes 'ranged', 'mage', 'sniper', 'shielder', 'summoner')
+    const canFire = e.ai === 'ranged' || e.ai === 'shooter' || e.ai === 'mage' || e.ai === 'burst' || e.ai === 'spread' || e.ai === 'radial' || e.ai === 'turret' || e.ai === 'sniper' || e.ai === 'shielder' || e.ai === 'summoner';
+    if (canFire) {
+      if (e.windup > 0) {
+        e.windup -= dt;
+        if (e.ai === 'sniper' && e.windup > 0.16) e.windupAim = toP;
+        if (e.windup <= 0) {
+          e.windup = 0;
           const aim = e.windupAim !== undefined ? e.windupAim : toP;
-          if (e.ai === 'shooter' || e.ai === 'turret') spawnEnemyBullet(e.x, e.y, aim, e.bSpeed, e.dmg, e.bColor, 5);
-          else if (e.ai === 'burst') for (let k = -1; k <= 1; k++) spawnEnemyBullet(e.x, e.y, aim + k * 0.08, e.bSpeed * (1 + k * 0.08), e.dmg, e.bColor, 5);
-          else if (e.ai === 'spread') for (let k = -1; k <= 1; k++) spawnEnemyBullet(e.x, e.y, aim + k * 0.28, e.bSpeed, e.dmg, e.bColor, 5);
-          else if (e.ai === 'radial') for (let i = 0; i < 8; i++) spawnEnemyBullet(e.x, e.y, (i / 8) * Math.PI * 2, e.bSpeed, e.dmg, e.bColor, 5);
+          if (e.ai === 'ranged' || e.ai === 'shooter' || e.ai === 'turret') {
+            spawnEnemyBullet(e.x, e.y, aim, e.bSpeed, e.dmg, e.bColor, 5);
+          } else if (e.ai === 'sniper') {
+            spawnEnemyBullet(e.x, e.y, aim, e.bSpeed || 420, e.dmg, e.bColor || '#fef08a', 5.5);
+            AUDIO.play('sniper');
+            VFX.spawnParticles(e.x + Math.cos(aim) * 14, e.y + Math.sin(aim) * 14, e.bColor || '#fef08a', 6, 110);
+          } else if (e.ai === 'mage' || e.ai === 'spread') {
+            for (let k = -1; k <= 1; k++) spawnEnemyBullet(e.x, e.y, aim + k * 0.26, e.bSpeed, e.dmg, e.bColor, 5.5);
+          } else if (e.ai === 'burst') {
+            for (let k = -1; k <= 1; k++) spawnEnemyBullet(e.x, e.y, aim + k * 0.08, e.bSpeed * (1 + k * 0.08), e.dmg, e.bColor, 5);
+          } else if (e.ai === 'radial') {
+            e.radialOff = (e.radialOff || 0) + 0.35;
+            for (let i = 0; i < 8; i++) spawnEnemyBullet(e.x, e.y, e.radialOff + (i / 8) * Math.PI * 2, e.bSpeed, e.dmg, e.bColor, 5);
+          } else if (e.ai === 'shielder') {
+            for (let i = 0; i < 6; i++) spawnEnemyBullet(e.x, e.y, aim + (i / 6) * Math.PI * 2, e.bSpeed || 195, e.dmg, e.bColor, 5);
+            VFX.addShockwave(e.x, e.y, 48, e.bColor || '#f59e0b');
+          } else if (e.ai === 'summoner') {
+            for (let k = -1; k <= 1; k += 2) spawnEnemyBullet(e.x, e.y, aim + k * 0.18, e.bSpeed, e.dmg, e.bColor, 5.5);
+            if (enemies.length + spawnTelegraphs.length < 12) {
+              const minionType = e.enemyType === 'frost_wraith' ? 'bat' : 'hell_imp';
+              const ang = Math.random() * Math.PI * 2;
+              const sx = e.x + Math.cos(ang) * 44, sy = e.y + Math.sin(ang) * 44;
+              if (world.isWalkable(sx, sy, 14)) {
+                spawnTelegraphs.push({ x: sx, y: sy, timer: 0.65, eType: minionType, isElite: false, roomId: e.roomId });
+                AUDIO.play('summon');
+              }
+            }
+          }
           e.timer = e.fireCd;
         }
       } else {
         e.timer -= dt;
         if (e.timer <= 0) {
-          e.windup = 0.25;
+          e.windup = e.ai === 'sniper' ? 0.68 : 0.25;
           e.windupAim = toP;
+          if (e.ai === 'sniper') AUDIO.play('sniper_charge');
         }
       }
     }
@@ -2043,32 +2142,151 @@
 
   function updateBossAI(b, dt, toP, dToP) {
     const enraged = b.hp < b.maxHp * 0.5;
+    const id = b.bossId || b.enemyType || 'goblin_priest';
+
+    // Crystal Crab defense stance countdown
+    if (b.crystalShield > 0) {
+      b.crystalShield -= dt;
+      return;
+    }
+
+    // Volcanic Sandworm underground burrow ambush
+    if (b.burrowed > 0) {
+      b.burrowed -= dt;
+      const burrowSpd = enraged ? 210 : 165;
+      const mx = Math.cos(toP) * burrowSpd * dt, my = Math.sin(toP) * burrowSpd * dt;
+      if (world.isWalkable(b.x + mx, b.y, b.r)) b.x += mx;
+      if (world.isWalkable(b.x, b.y + my, b.r)) b.y += my;
+      if (Math.random() < 0.6) VFX.spawnParticles(b.x, b.y, '#f97316', 2, 70);
+      if (b.burrowed <= 0) {
+        const n = enraged ? 18 : 14;
+        for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, (i / n) * Math.PI * 2, enraged ? 245 : 205, 4, '#fb923c', 6.5);
+        VFX.addShockwave(b.x, b.y, 92, '#f97316');
+        VFX.spawnParticles(b.x, b.y, '#fde047', 22, 180);
+        if (typeof VFX.addDecal === 'function') VFX.addDecal(b.x, b.y, 'scorch', 34);
+        AUDIO.play('explosion');
+        addShake(9, 0.24);
+      }
+      return;
+    }
+
+    // Active boss dash (Crystal Crab)
+    if (b.dashTimer > 0) {
+      b.dashTimer -= dt;
+      const dSpd = enraged ? 310 : 250;
+      const mx = Math.cos(b.dashAng) * dSpd * dt, my = Math.sin(b.dashAng) * dSpd * dt;
+      if (world.isWalkable(b.x + mx, b.y, b.r)) b.x += mx; else b.dashTimer = 0;
+      if (world.isWalkable(b.x, b.y + my, b.r)) b.y += my; else b.dashTimer = 0;
+      b.dashTrailCd = (b.dashTrailCd || 0) - dt;
+      if (b.dashTrailCd <= 0) {
+        b.dashTrailCd = 0.09;
+        spawnEnemyBullet(b.x, b.y, b.dashAng + Math.PI / 2, 145, 3, '#7dd3fc', 5.5);
+        spawnEnemyBullet(b.x, b.y, b.dashAng - Math.PI / 2, 145, 3, '#7dd3fc', 5.5);
+      }
+      return;
+    }
+
     if (dToP > 115) {
-      const mx = Math.cos(toP) * b.speed * (enraged ? 0.9 : 0.65) * dt;
-      const my = Math.sin(toP) * b.speed * (enraged ? 0.9 : 0.65) * dt;
+      const mx = Math.cos(toP) * b.speed * (enraged ? 0.92 : 0.65) * dt;
+      const my = Math.sin(toP) * b.speed * (enraged ? 0.92 : 0.65) * dt;
       if (world.isWalkable(b.x + mx, b.y, b.r)) b.x += mx;
       if (world.isWalkable(b.x, b.y + my, b.r)) b.y += my;
     }
+
     b.stateTimer -= dt;
     if (b.stateTimer <= 0) {
       b.patternIdx = (b.patternIdx + 1) % 4;
       b.stateTimer = enraged ? 1.15 : 1.55;
-      if (b.patternIdx === 0) {
-        const n = enraged ? 16 : 12;
-        const off = Math.random() * 0.5;
-        for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, off + (i / n) * Math.PI * 2, enraged ? 235 : 195, 3, b.accent, 6);
-      } else if (b.patternIdx === 1) {
-        const h = enraged ? 3 : 2;
-        for (let k = -h; k <= h; k++) spawnEnemyBullet(b.x, b.y, toP + k * 0.16, 285, 3, '#f87171', 6);
-      } else if (b.patternIdx === 2) {
-        const n = enraged ? 12 : 8;
-        for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, toP + (i / n) * Math.PI * 2, 165 + (i % 2) * 85, 3, '#fbbf24', 5);
+
+      if (id === 'crystal_crab') {
+        if (b.patternIdx === 0) {
+          // Signature: Crystal Defense Stance (heals if player shoots it)
+          b.crystalShield = enraged ? 1.85 : 2.15;
+          AUDIO.play('boss_shield');
+          VFX.addShockwave(b.x, b.y, 68, '#38bdf8');
+          showToast('⚠️ 水晶巨蟹舉起晶體護盾！停火避免替它回血', 1.7);
+        } else if (b.patternIdx === 1) {
+          // 360° Ice crystal burst
+          const n = enraged ? 18 : 14;
+          const off = Math.random() * 0.4;
+          for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, off + (i / n) * Math.PI * 2, enraged ? 235 : 195, 3, '#38bdf8', 6);
+          AUDIO.play('ice_shatter');
+          VFX.addShockwave(b.x, b.y, 64, '#7dd3fc');
+        } else if (b.patternIdx === 2) {
+          // Crystal dash leaving side ice shards
+          b.dashAng = toP;
+          b.dashTimer = 0.52;
+          b.dashTrailCd = 0.04;
+          AUDIO.play('dash');
+        } else {
+          // Aimed crystal fan
+          const h = enraged ? 3 : 2;
+          for (let k = -h; k <= h; k++) spawnEnemyBullet(b.x, b.y, toP + k * 0.16, 285, 3, '#bae6fd', 6);
+          AUDIO.play('ice_shatter');
+        }
+      } else if (id === 'volcanic_sandworm') {
+        if (b.patternIdx === 0) {
+          // Signature: Underground burrow & volcanic eruption
+          b.burrowed = enraged ? 1.35 : 1.60;
+          AUDIO.play('boss_burrow');
+          VFX.addShockwave(b.x, b.y, 62, '#ef4444');
+          VFX.spawnParticles(b.x, b.y, '#78350f', 16, 130);
+        } else if (b.patternIdx === 1) {
+          // Twin sweeping lava spirals
+          const n = enraged ? 16 : 12;
+          b.spiralOff = (b.spiralOff || 0) + 0.5;
+          for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, b.spiralOff + (i / n) * Math.PI * 2, 175 + (i % 2) * 80, 4, '#fb923c', 6);
+          AUDIO.play('rocket');
+        } else if (b.patternIdx === 2) {
+          // Multi-point magma pool eruptions
+          const cnt = enraged ? 3 : 2;
+          for (let m = 0; m < cnt; m++) {
+            const tx = player.x + (Math.random() - 0.5) * 110;
+            const ty = player.y + (Math.random() - 0.5) * 110;
+            hazardPools.push({ x: tx, y: ty, r: 46, kind: 'fire', fromPlayer: false, life: 3.6, tick: 0 });
+            VFX.addShockwave(tx, ty, 54, '#f97316');
+          }
+          AUDIO.play('meteor');
+          addShake(6, 0.16);
+        } else {
+          // Molten spread volley
+          const h = enraged ? 3 : 2;
+          for (let k = -h; k <= h; k++) spawnEnemyBullet(b.x, b.y, toP + k * 0.15, 295, 4, '#fde047', 6.5);
+        }
       } else {
-        const tx = player.x + (Math.random() - 0.5) * 60;
-        const ty = player.y + (Math.random() - 0.5) * 60;
-        hazardPools.push({ x: tx, y: ty, r: 46, kind: stage.biome === 3 ? 'fire' : 'poison', fromPlayer: false, life: 3.4, tick: 0 });
-        VFX.addShockwave(tx, ty, 52, b.accent);
-        addShake(5, 0.14);
+        // Goblin Priest: Meteor/Poison totem strikes, spiral barrage & enraged summon
+        if (b.patternIdx === 0) {
+          const n = enraged ? 16 : 12;
+          b.spiralOff = (b.spiralOff || 0) + 0.45;
+          for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, b.spiralOff + (i / n) * Math.PI * 2, enraged ? 230 : 190, 3, '#a3e635', 6);
+        } else if (b.patternIdx === 1) {
+          const cnt = enraged ? 3 : 2;
+          for (let m = 0; m < cnt; m++) {
+            const tx = player.x + (Math.random() - 0.5) * 100;
+            const ty = player.y + (Math.random() - 0.5) * 100;
+            hazardPools.push({ x: tx, y: ty, r: 46, kind: 'poison', fromPlayer: false, life: 3.5, tick: 0 });
+            VFX.addShockwave(tx, ty, 52, '#facc15');
+          }
+          AUDIO.play('meteor');
+          addShake(5, 0.14);
+        } else if (b.patternIdx === 2) {
+          const h = enraged ? 3 : 2;
+          for (let k = -h; k <= h; k++) spawnEnemyBullet(b.x, b.y, toP + k * 0.16, 275, 3, '#f87171', 6);
+        } else {
+          if (enraged && enemies.length + spawnTelegraphs.length < 8) {
+            for (let s = 0; s < 2; s++) {
+              const ang = toP + (s === 0 ? 1.1 : -1.1);
+              const sx = b.x + Math.cos(ang) * 58, sy = b.y + Math.sin(ang) * 58;
+              if (world.isWalkable(sx, sy, 14)) {
+                spawnTelegraphs.push({ x: sx, y: sy, timer: 0.7, eType: 'goblin_gun', isElite: false, roomId: b.roomId });
+              }
+            }
+            AUDIO.play('summon');
+          } else {
+            const n = enraged ? 12 : 8;
+            for (let i = 0; i < n; i++) spawnEnemyBullet(b.x, b.y, toP + (i / n) * Math.PI * 2, 165 + (i % 2) * 85, 3, '#fbbf24', 5);
+          }
+        }
       }
     }
   }
@@ -2164,6 +2382,7 @@
       if (b.fromPlayer) {
         let remove = false;
         for (const e of enemies.slice()) {
+          if (e.burrowed > 0) continue;
           if (b.hitIds && b.hitIds.has(e)) continue;
           if (dist(b.x, b.y, e.x, e.y) <= b.r + e.r) {
             if (b.explosive) { triggerExplosion(b.x, b.y, 72, b.dmg, true); remove = true; break; }
@@ -2577,14 +2796,75 @@
 
     // Enemies
     for (const e of enemies) {
+      if (e.burrowed > 0) {
+        // Volcanic Sandworm underground rumble cracks
+        const bp = 0.5 + 0.5 * Math.sin(globalTime * 18);
+        ctx.save();
+        ctx.fillStyle = 'rgba(28, 25, 23, 0.72)';
+        ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, 24 + bp * 5, 11 + bp * 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(249, 115, 22, ${(0.6 + bp * 0.4).toFixed(2)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, 26 + bp * 6, 12 + bp * 3, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+
+      // Sniper laser sightline telegraph
+      if (e.ai === 'sniper' && e.windup > 0 && e.windupAim !== undefined) {
+        const lockProg = 1 - Math.min(1, e.windup / 0.68);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = e.enemyType === 'crystal_sniper' ? `rgba(56, 189, 248, ${(0.3 + lockProg * 0.65).toFixed(2)})` : `rgba(239, 68, 68, ${(0.3 + lockProg * 0.65).toFixed(2)})`;
+        ctx.lineWidth = 1.2 + lockProg * 1.8;
+        ctx.setLineDash(lockProg > 0.7 ? [] : [6, 5]);
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(e.windupAim) * 380, e.y + Math.sin(e.windupAim) * 380); ctx.stroke();
+        ctx.restore();
+      }
+
       SPRITES.drawEnemy(ctx, e.enemyType, e.x, e.y, e.facing, e.animPhase, e.isElite, e.isBoss, e.flash > 0, e.freeze > 0, e.bossId);
+
+      // Shielder front energy/armor arc
+      if (e.shieldActive > 0 && player) {
+        const sAng = Math.atan2(player.y - e.y, player.x - e.x);
+        ctx.save();
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, sAng - 0.85, sAng + 0.85); ctx.stroke();
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 6, sAng - 0.7, sAng + 0.7); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Crystal Crab reflective defense dome
+      if (e.crystalShield > 0) {
+        const cp = 0.5 + 0.5 * Math.sin(globalTime * 14);
+        ctx.save();
+        ctx.fillStyle = `rgba(56, 189, 248, ${(0.22 + cp * 0.14).toFixed(2)})`;
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 12 + cp * 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Enemy burn/poison status glow cues
+      if (e.burn > 0) {
+        ctx.save(); ctx.fillStyle = 'rgba(249, 115, 22, 0.78)';
+        ctx.beginPath(); ctx.arc(e.x - e.r * 0.5, e.y - e.r * 0.6, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      if (e.poison > 0) {
+        ctx.save(); ctx.fillStyle = 'rgba(74, 222, 128, 0.82)';
+        ctx.beginPath(); ctx.arc(e.x + e.r * 0.5, e.y - e.r * 0.6, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+
       if (!e.isBoss && e.hp < e.maxHp) {
-        const bw = e.r * 2.2;
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw, 4);
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 4);
+        const bw = Math.max(24, e.r * 2.2);
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.9)'; ctx.fillRect(e.x - bw / 2 - 1, e.y - e.r - 13, bw + 2, 6);
+        ctx.fillStyle = e.isElite ? '#f59e0b' : '#ef4444'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 4);
       }
       if (e.windup > 0) {
-        const wp = 1 - Math.min(1, e.windup / 0.25);
+        const maxW = e.ai === 'sniper' ? 0.68 : 0.25;
+        const wp = 1 - Math.min(1, e.windup / maxW);
         const wr = 15 - wp * 10;
         ctx.save();
         ctx.translate(e.x, e.y - e.r - 6);
