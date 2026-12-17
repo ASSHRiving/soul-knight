@@ -2893,9 +2893,10 @@
   };
 
   function normalizeBiome(biome) {
-    if (biome === 'lobby' || biome === 0) return 'lobby';
-    if (biome === 2 || biome === 'glacier' || biome === 'ice' || biome === 'snow') return '2';
-    if (biome === 3 || biome === 'volcano' || biome === 'lava' || biome === 'hell') return '3';
+    if (biome && typeof biome === 'object') biome = biome.id || biome.biomeIdx || biome;
+    if (biome === 'lobby' || biome === 0 || biome === '0') return 'lobby';
+    if (biome === 2 || biome === '2' || biome === 'glacier' || biome === 'ice' || biome === 'snow') return '2';
+    if (biome === 3 || biome === '3' || biome === 'volcano' || biome === 'lava' || biome === 'hell') return '3';
     return '1';
   }
 

@@ -1389,6 +1389,16 @@
     return { x: dropX, y: dropY };
   }
 
+  function showOverheadWeaponName(weapon) {
+    if (!player || !weapon) return;
+    player.weaponNameBanner = {
+      name: weapon.name,
+      color: DATA.RARITY_COLOR[weapon.rarity] || '#ffffff',
+      timer: 1.5,
+      maxTimer: 1.5
+    };
+  }
+
   function giveWeaponToPlayer(newWeapon, dropX = player.x, dropY = player.y) {
     if (!player.weapons[1]) {
       player.weapons[1] = newWeapon;
@@ -1401,6 +1411,7 @@
         pickups.push({ kind: 'weapon', x: pos.x, y: pos.y, weapon: dropped });
       }
     }
+    showOverheadWeaponName(newWeapon);
     updateHUD();
   }
 
@@ -1642,6 +1653,9 @@
     if (player.poison > 0) player.poison = Math.max(0, player.poison - dt);
     if (player.swingTimer > 0) player.swingTimer = Math.max(0, player.swingTimer - dt);
     if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - dt * 36);
+    if (player.weaponNameBanner && player.weaponNameBanner.timer > 0) {
+      player.weaponNameBanner.timer = Math.max(0, player.weaponNameBanner.timer - dt);
+    }
     if (mouse.movedRecently > 0) mouse.movedRecently = Math.max(0, mouse.movedRecently - dt);
     if (muzzleFlash.timer > 0) muzzleFlash.timer = Math.max(0, muzzleFlash.timer - dt);
     if (muzzleFlashDual.timer > 0) muzzleFlashDual.timer = Math.max(0, muzzleFlashDual.timer - dt);
@@ -2530,7 +2544,7 @@
     const c1 = Math.min(world.cols - 1, Math.ceil((cam.x + halfW) / TILE));
     const r0 = Math.max(0, Math.floor((cam.y - halfH) / TILE));
     const r1 = Math.min(world.rows - 1, Math.ceil((cam.y + halfH) / TILE));
-    const biomeKey = world.isLobby ? 'lobby' : world.biome;
+    const biomeKey = world.isLobby ? 'lobby' : (world.biomeIdx || (world.biome && world.biome.id) || stage.biome || 1);
 
     // Pass 1: Floor & Walls
     for (let row = r0; row <= r1; row++) {
@@ -2937,6 +2951,27 @@
           ctx.beginPath(); ctx.ellipse(2 * ms, 0, 4.5 * ms, 2.2 * ms, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
+      }
+      if (player.weaponNameBanner && player.weaponNameBanner.timer > 0) {
+        const wb = player.weaponNameBanner;
+        const elapsed = wb.maxTimer - wb.timer;
+        const popT = Math.min(1, elapsed / 0.14);
+        const fadeAlpha = wb.timer < 0.35 ? Math.max(0, wb.timer / 0.35) : 1;
+        const lift = 4 * (1 - Math.pow(1 - popT, 3));
+        ctx.save();
+        ctx.globalAlpha = fadeAlpha;
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+        ctx.strokeText(wb.name, player.x, player.y - 24 - lift);
+        ctx.shadowColor = wb.color;
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = wb.color;
+        ctx.fillText(wb.name, player.x, player.y - 24 - lift);
+        ctx.restore();
       }
     }
 
@@ -3424,6 +3459,7 @@
     if (!player || !player.weapons[1]) return;
     player.weaponIdx = player.weaponIdx === 0 ? 1 : 0;
     AUDIO.play('coin');
+    showOverheadWeaponName(player.weapons[player.weaponIdx]);
     updateHUD();
   }
 
@@ -3604,8 +3640,8 @@
     showToast('英雄強化成功！屬性永久提升！');
   });
 
-  dom.wSlot0.addEventListener('click', () => { if (player) { player.weaponIdx = 0; updateHUD(); } });
-  dom.wSlot1.addEventListener('click', () => { if (player && player.weapons[1]) { player.weaponIdx = 1; updateHUD(); } });
+  dom.wSlot0.addEventListener('click', () => { if (player && player.weaponIdx !== 0) { player.weaponIdx = 0; showOverheadWeaponName(player.weapons[0]); updateHUD(); } });
+  dom.wSlot1.addEventListener('click', () => { if (player && player.weapons[1] && player.weaponIdx !== 1) { player.weaponIdx = 1; showOverheadWeaponName(player.weapons[1]); updateHUD(); } });
   dom.skillBtn.addEventListener('click', () => triggerSkill());
   dom.interactBtn.addEventListener('click', () => executeInteract());
   document.getElementById('btn-autoaim').addEventListener('click', (e) => { autoAim = !autoAim; e.target.textContent = autoAim ? '🎯' : '✖️'; e.target.style.opacity = autoAim ? '1' : '0.55'; });
