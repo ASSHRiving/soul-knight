@@ -1168,6 +1168,25 @@ button:focus-visible {
   transform: translateY(0) scale(0.97);
 }
 
+.title-version {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 9, 17, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(248, 250, 252, 0.72);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
 /* Tutorial Modal Content */
 .tutorial-flow {
   padding: 16px 18px;
