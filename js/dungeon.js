@@ -1231,9 +1231,221 @@
     }
   }
 
+  function generateMagicStoneSanctuary(biomeDef) {
+    const startTw = 11;
+    const startTh = 9;
+    const sanctTw = 17;
+    const sanctTh = 13;
+    const corrW = 3;
+    const corrH = 7;
+
+    const cols = GRID_MARGIN * 2 + sanctTw;
+    const rows = GRID_MARGIN + sanctTh + corrH + startTh + GRID_MARGIN;
+    const grid = makeGrid(rows, cols, T_VOID);
+
+    const centerCol = Math.floor(cols / 2);
+
+    // Top room: Grand Magic Stone Sanctuary (17x13)
+    const sanctTx = centerCol - Math.floor(sanctTw / 2);
+    const sanctTy = GRID_MARGIN;
+    const sanctCenterRow = sanctTy + Math.floor(sanctTh / 2);
+
+    // Grand 3-tile-wide vertical corridor
+    const corrRStart = sanctTy + sanctTh;
+    const corrREnd = corrRStart + corrH - 1;
+    const corrCStart = centerCol - Math.floor(corrW / 2);
+    const corrCEnd = corrCStart + corrW - 1;
+
+    // Bottom room: Ceremonial Start Room (11x9)
+    const startTx = centerCol - Math.floor(startTw / 2);
+    const startTy = corrREnd + 1;
+    const startCenterRow = startTy + Math.floor(startTh / 2);
+
+    const startRoom = {
+      id: 'room_0_start',
+      type: 'start',
+      gx: 0,
+      gy: 1,
+      dist: 0,
+      tx: startTx,
+      ty: startTy,
+      tw: startTw,
+      th: startTh,
+      x: startTx * TILE,
+      y: startTy * TILE,
+      w: startTw * TILE,
+      h: startTh * TILE,
+      centerCol: centerCol,
+      centerRow: startCenterRow,
+      cx: (centerCol + 0.5) * TILE,
+      cy: (startCenterRow + 0.5) * TILE,
+      cleared: true,
+      visited: true,
+      locked: false,
+      isBoss: false,
+      waves: 0,
+      portalSpawned: false,
+      portalPos: null,
+      doors: { N: true, S: false, E: false, W: false },
+      doorTiles: [],
+      obstacles: [],
+      interactables: [],
+      spikes: []
+    };
+
+    const sanctuaryRoom = {
+      id: 'room_1_sanctuary',
+      type: 'sanctuary',
+      gx: 0,
+      gy: 0,
+      dist: 1,
+      tx: sanctTx,
+      ty: sanctTy,
+      tw: sanctTw,
+      th: sanctTh,
+      x: sanctTx * TILE,
+      y: sanctTy * TILE,
+      w: sanctTw * TILE,
+      h: sanctTh * TILE,
+      centerCol: centerCol,
+      centerRow: sanctCenterRow,
+      cx: (centerCol + 0.5) * TILE,
+      cy: (sanctCenterRow + 0.5) * TILE,
+      cleared: true,
+      visited: false,
+      locked: false,
+      isBoss: false,
+      waves: 0,
+      portalSpawned: true,
+      portalPos: { x: (centerCol + 0.5) * TILE, y: (sanctCenterRow + 0.5) * TILE },
+      doors: { N: false, S: true, E: false, W: false },
+      doorTiles: [],
+      obstacles: [],
+      interactables: [],
+      spikes: []
+    };
+
+    const rooms = [startRoom, sanctuaryRoom];
+
+    // Pass 1: Carve both room interiors as T_FLOOR
+    for (let i = 0; i < rooms.length; i++) {
+      const rm = rooms[i];
+      for (let r = rm.ty; r < rm.ty + rm.th; r++) {
+        for (let c = rm.tx; c < rm.tx + rm.tw; c++) {
+          grid[r][c] = T_FLOOR;
+        }
+      }
+    }
+
+    // Pass 2: Carve 3-tile-wide grand vertical corridor
+    for (let r = corrRStart; r <= corrREnd; r++) {
+      for (let c = corrCStart; c <= corrCEnd; c++) {
+        grid[r][c] = T_FLOOR;
+      }
+    }
+    for (let c = corrCStart; c <= corrCEnd; c++) {
+      sanctuaryRoom.doorTiles.push({ col: c, row: corrRStart, dir: 'S' });
+      startRoom.doorTiles.push({ col: c, row: corrREnd, dir: 'N' });
+      grid[corrRStart][c] = T_DOOR_OPEN;
+      grid[corrREnd][c] = T_DOOR_OPEN;
+    }
+
+    const corridors = [
+      {
+        orientation: 'V',
+        fromRoomId: sanctuaryRoom.id,
+        toRoomId: startRoom.id,
+        tx: corrCStart,
+        ty: corrRStart,
+        tw: corrW,
+        th: corrH,
+        x: corrCStart * TILE,
+        y: corrRStart * TILE,
+        w: corrW * TILE,
+        h: corrH * TILE
+      }
+    ];
+
+    // Pass 3: Auto-wall surrounding tiles
+    buildSurroundingWalls(grid, rows, cols);
+
+    const world = {
+      isLobby: false,
+      biomeIdx: 3,
+      levelIdx: 6,
+      isBossFloor: false,
+      biome: biomeDef || { id: 'volcano', name: '魔法石聖殿' },
+      cols: cols,
+      rows: rows,
+      width: cols * TILE,
+      height: rows * TILE,
+      grid: grid,
+      rooms: rooms,
+      corridors: corridors,
+      startRoom: startRoom,
+      bossRoom: null,
+      portalRoom: sanctuaryRoom,
+      spawn: { x: startRoom.cx, y: startRoom.cy },
+      obstacles: [],
+      interactables: [],
+      decor: [],
+      heroSpots: [],
+      spikes: []
+    };
+
+    // 4 symmetric ceremonial pillars near the 4 inner corners of sanctuaryRoom
+    const nextObs = nextIdFactory('obs');
+    const pillarOffsets = [[-5, -3], [5, -3], [-5, 3], [5, 3]];
+    for (let p = 0; p < pillarOffsets.length; p++) {
+      const pc = sanctuaryRoom.centerCol + pillarOffsets[p][0];
+      const pr = sanctuaryRoom.centerRow + pillarOffsets[p][1];
+      const pillar = {
+        id: nextObs(),
+        type: 'pillar',
+        subtype: 'stone',
+        col: pc,
+        row: pr,
+        x: (pc + 0.5) * TILE,
+        y: (pr + 0.5) * TILE,
+        w: TILE,
+        h: TILE,
+        solid: true,
+        destructible: false,
+        destroyed: false,
+        hp: Infinity,
+        maxHp: Infinity,
+        roomId: sanctuaryRoom.id
+      };
+      sanctuaryRoom.obstacles.push(pillar);
+      world.obstacles.push(pillar);
+    }
+
+    // Place the Magic Stone interactable at the exact center of sanctuaryRoom
+    const magicStone = {
+      id: 'magic_stone_3_6',
+      type: 'magic_stone',
+      x: sanctuaryRoom.cx,
+      y: sanctuaryRoom.cy,
+      radius: 40,
+      used: false,
+      label: '魔法石 (奪回通關)',
+      roomId: sanctuaryRoom.id
+    };
+    sanctuaryRoom.interactables.push(magicStone);
+    world.interactables.push(magicStone);
+
+    attachWorldMethods(world);
+    world.verifyConnectivity();
+
+    return world;
+  }
+
   function generateDungeonFloor(biomeIdx, levelIdx, biomeDef, lootPool, drinks, statues, weaponsMap) {
     const bIdx = typeof biomeIdx === 'number' ? biomeIdx : 1;
     const lIdx = typeof levelIdx === 'number' ? levelIdx : 1;
+    if (bIdx === 3 && lIdx === 6) {
+      return generateMagicStoneSanctuary(biomeDef);
+    }
     const isBossFloor = lIdx === 5;
 
     // 1. Build macro room graph

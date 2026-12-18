@@ -2903,7 +2903,7 @@
   function bakeFloorVariants() {
     const biomes = {
       '1': { base: '#5a6270', alt: '#525a68', light: '#6c7585', mortar: '#3a404c', accent: '#3d8c40', accent2: '#5cb85c' },
-      '2': { base: '#5f7694', alt: '#536987', light: '#7b97b8', mortar: '#35455c', accent: '#bae6fd', accent2: '#e0f2fe' },
+      '2': { base: '#8bb8d9', alt: '#7ea9cc', light: '#c2e3f7', mortar: '#4a6d8c', accent: '#38bdf8', accent2: '#f0f9ff' },
       '3': { base: '#3d3336', alt: '#342b2e', light: '#4f4246', mortar: '#211a1c', accent: '#ea580c', accent2: '#facc15' },
       'lobby': { base: '#7c5233', alt: '#70482b', light: '#936440', mortar: '#4a2e1a', accent: '#5c3920', accent2: '#a8764d' }
     };
@@ -2939,6 +2939,144 @@
           g.fillStyle = p.accent;
           g.fillRect((v * 3) % 11, 2, 4, 1);
           g.fillRect((v * 7) % 10, 10, 5, 1);
+        } else if (bk === '2') {
+          // Glacier Castle / Ice Palace luminous frosted flagstones
+          g.fillStyle = p.base;
+          g.fillRect(0, 0, 16, 16);
+
+          // Alternating sub-stone slabs for grand royal ice-palace tiling
+          g.fillStyle = p.alt;
+          if (v % 2 === 0) {
+            g.fillRect(0, 0, 8, 8);
+            g.fillRect(8, 8, 8, 8);
+          } else {
+            g.fillRect(8, 0, 8, 8);
+            g.fillRect(0, 8, 8, 8);
+          }
+
+          // Subtle polished glacier sheen bands (mid-frost tone, keeps bullets readable)
+          g.fillStyle = '#a4cde8';
+          if (v === 0 || v === 3 || v === 6) {
+            g.fillRect(2, 2, 4, 1);
+            g.fillRect(3, 3, 3, 1);
+            g.fillRect(10, 10, 4, 1);
+            g.fillRect(11, 11, 3, 1);
+          } else {
+            g.fillRect(10, 2, 3, 1);
+            g.fillRect(2, 10, 4, 1);
+          }
+
+          // Crisp mortar borders & varied royal palace slab seams
+          g.fillStyle = p.mortar;
+          g.fillRect(0, 15, 16, 1);
+          g.fillRect(15, 0, 1, 16);
+          if (v % 3 === 0) {
+            g.fillRect(0, 7, 16, 1);
+            g.fillRect(7, 0, 1, 16);
+          } else if (v % 3 === 1) {
+            g.fillRect(0, 8, 16, 1);
+            g.fillRect(9, 0, 1, 8);
+            g.fillRect(4, 8, 1, 8);
+          } else {
+            g.fillRect(0, 7, 16, 1);
+            g.fillRect(11, 0, 1, 7);
+            g.fillRect(5, 8, 1, 8);
+          }
+
+          // Crisp top-left bevel specular highlights on flagstones
+          g.fillStyle = p.light;
+          g.fillRect(0, 0, 6, 1);
+          g.fillRect(0, 0, 1, 6);
+          if (v % 3 === 0) {
+            g.fillRect(8, 0, 6, 1);
+            g.fillRect(8, 0, 1, 6);
+            g.fillRect(0, 8, 6, 1);
+            g.fillRect(0, 8, 1, 6);
+            g.fillRect(8, 8, 6, 1);
+            g.fillRect(8, 8, 1, 6);
+          } else if (v % 3 === 1) {
+            g.fillRect(10, 0, 4, 1);
+            g.fillRect(10, 0, 1, 6);
+            g.fillRect(5, 9, 8, 1);
+            g.fillRect(5, 9, 1, 5);
+          } else {
+            g.fillRect(0, 8, 4, 1);
+            g.fillRect(6, 8, 8, 1);
+            g.fillRect(6, 8, 1, 5);
+          }
+          // Corner specular pinpoint
+          g.fillStyle = p.accent2;
+          g.fillRect(0, 0, 1, 1);
+          g.fillRect(8, 8, 1, 1);
+
+          // Delicate diagonal ice cracks / veins with pale refraction edge
+          if (v === 1 || v === 5 || v === 6) {
+            g.fillStyle = p.mortar;
+            if (v === 1) {
+              g.fillRect(2, 3, 2, 1);
+              g.fillRect(4, 4, 2, 1);
+              g.fillRect(5, 5, 2, 1);
+              g.fillRect(6, 6, 1, 1);
+              g.fillStyle = p.light;
+              g.fillRect(3, 2, 2, 1);
+              g.fillRect(5, 3, 1, 1);
+            } else if (v === 5) {
+              g.fillRect(10, 9, 2, 1);
+              g.fillRect(8, 10, 2, 1);
+              g.fillRect(7, 11, 2, 1);
+              g.fillRect(6, 12, 1, 2);
+              g.fillStyle = p.light;
+              g.fillRect(10, 10, 2, 1);
+              g.fillRect(8, 11, 1, 1);
+            } else {
+              g.fillRect(11, 2, 2, 1);
+              g.fillRect(10, 3, 1, 2);
+              g.fillRect(9, 5, 1, 1);
+              g.fillStyle = p.accent;
+              g.fillRect(10, 4, 1, 1);
+            }
+          }
+
+          // Frosted snowdrifts tucked neatly in tile corners
+          if (v === 2 || v === 4 || v === 7) {
+            g.fillStyle = p.light;
+            if (v === 2) {
+              g.fillRect(1, 12, 4, 2);
+              g.fillRect(1, 11, 2, 1);
+              g.fillStyle = p.accent2;
+              g.fillRect(1, 13, 3, 1);
+              g.fillRect(1, 12, 1, 1);
+            } else if (v === 4) {
+              g.fillRect(11, 1, 3, 2);
+              g.fillRect(12, 3, 2, 1);
+              g.fillStyle = p.accent2;
+              g.fillRect(12, 1, 2, 1);
+            } else {
+              g.fillRect(1, 1, 3, 2);
+              g.fillRect(11, 12, 3, 2);
+              g.fillStyle = p.accent2;
+              g.fillRect(1, 1, 2, 1);
+              g.fillRect(12, 13, 2, 1);
+            }
+          }
+
+          // Sparkling diamond crystal glints
+          if (v === 0 || v === 3 || v === 4 || v === 7) {
+            const gx = (v === 0) ? 11 : (v === 3) ? 4 : (v === 4) ? 4 : 11;
+            const gy = (v === 0) ? 4 : (v === 3) ? 11 : (v === 4) ? 11 : 4;
+            g.fillStyle = p.accent;
+            g.fillRect(gx - 1, gy, 3, 1);
+            g.fillRect(gx, gy - 1, 1, 3);
+            g.fillStyle = p.accent2;
+            g.fillRect(gx, gy, 1, 1);
+            if (v === 7) {
+              g.fillStyle = p.accent;
+              g.fillRect(3, 11, 3, 1);
+              g.fillRect(4, 10, 1, 3);
+              g.fillStyle = p.accent2;
+              g.fillRect(4, 11, 1, 1);
+            }
+          }
         } else {
           // Dungeon flagstones
           g.fillStyle = p.base;
@@ -2999,18 +3137,6 @@
                 g.fillStyle = p.accent2;
                 g.fillRect(12, 2, 1, 1);
               }
-            } else if (bk === '2') {
-              // Frost glint
-              g.fillStyle = p.accent;
-              g.fillRect(3, 3, 3, 1);
-              g.fillRect(4, 2, 1, 3);
-              g.fillStyle = p.accent2;
-              g.fillRect(4, 3, 1, 1);
-              if (v === 7) {
-                g.fillStyle = p.accent2;
-                g.fillRect(11, 11, 2, 1);
-                g.fillRect(12, 10, 1, 2);
-              }
             } else if (bk === '3') {
               // Glowing lava cracks
               g.fillStyle = p.accent;
@@ -3047,13 +3173,127 @@
   function bakeWallTiles() {
     const palettes = {
       '1': { top: '#434b5c', topHi: '#647087', topLo: '#2b313d', face: '#323846', faceHi: '#4a5266', faceLo: '#1e222b', accent: '#3d8c40' },
-      '2': { top: '#4a6282', topHi: '#7aa0c4', topLo: '#2a3a52', face: '#344966', faceHi: '#527094', faceLo: '#1d2a3d', accent: '#bae6fd' },
+      '2': { top: '#25446b', topHi: '#60a5fa', topLo: '#162c4a', face: '#2b4f7d', faceHi: '#325c8c', faceLo: '#162c4a', accent: '#e0f2fe' },
       '3': { top: '#3a2a2e', topHi: '#594147', topLo: '#1f1518', face: '#2b1e22', faceHi: '#453036', faceLo: '#160e10', accent: '#ea580c' },
       'lobby': { top: '#593b28', topHi: '#785239', topLo: '#362216', face: '#472e1e', faceHi: '#63422c', faceLo: '#29190f', accent: '#f59e0b' }
     };
 
     Object.keys(palettes).forEach(bk => {
       const p = palettes[bk];
+
+      if (bk === '2') {
+        // Glacier Castle deep royal sapphire ice-brick top cap with frosted snow accents
+        const topC = createCanvas(16, 16);
+        const tg = topC.getContext('2d');
+        tg.fillStyle = p.top;
+        tg.fillRect(0, 0, 16, 16);
+        // Alternating glacial brick highlights
+        tg.fillStyle = p.faceHi;
+        tg.fillRect(0, 1, 7, 6);
+        tg.fillRect(8, 9, 7, 6);
+        // Crisp icy azure top bevels
+        tg.fillStyle = p.topHi;
+        tg.fillRect(0, 0, 16, 1);
+        tg.fillRect(0, 8, 16, 1);
+        tg.fillRect(0, 1, 1, 6);
+        tg.fillRect(8, 9, 1, 6);
+        // Frosted snow-cap glints on upper edges
+        tg.fillStyle = p.accent;
+        tg.fillRect(1, 0, 5, 1);
+        tg.fillRect(9, 8, 5, 1);
+        tg.fillStyle = '#38bdf8';
+        tg.fillRect(11, 3, 3, 1);
+        tg.fillRect(12, 2, 1, 3);
+        tg.fillStyle = p.accent;
+        tg.fillRect(12, 3, 1, 1);
+        // Deep sapphire mortar seams
+        tg.fillStyle = p.topLo;
+        tg.fillRect(0, 7, 16, 1);
+        tg.fillRect(0, 15, 16, 1);
+        tg.fillRect(7, 0, 1, 8);
+        tg.fillRect(15, 8, 1, 8);
+        TILES.wallsTop[bk] = topC;
+
+        // 2.5D Glacier Castle Wall Front: royal sapphire masonry + frosted snow-cap + hanging icicles
+        const frontC = createCanvas(16, 16);
+        const fg = frontC.getContext('2d');
+        // Top cap (0..8)
+        fg.fillStyle = p.top;
+        fg.fillRect(0, 0, 16, 9);
+        fg.fillStyle = p.faceHi;
+        fg.fillRect(1, 1, 6, 5);
+        fg.fillRect(9, 1, 6, 5);
+        // Icy azure upper bevel
+        fg.fillStyle = p.topHi;
+        fg.fillRect(0, 0, 16, 1);
+        fg.fillRect(0, 6, 16, 1);
+        // Bright frosted snow-cap trim along front ledge
+        fg.fillStyle = '#bae6fd';
+        fg.fillRect(0, 6, 16, 1);
+        fg.fillStyle = p.accent;
+        fg.fillRect(0, 7, 16, 1);
+        fg.fillStyle = '#f0f9ff';
+        fg.fillRect(1, 7, 5, 1);
+        fg.fillRect(8, 7, 6, 1);
+        // Top mortar & overhang shadow lip
+        fg.fillStyle = p.topLo;
+        fg.fillRect(7, 0, 1, 6);
+        fg.fillRect(0, 8, 16, 1);
+
+        // Shaded royal sapphire masonry front face (9..15)
+        fg.fillStyle = p.face;
+        fg.fillRect(0, 9, 16, 7);
+        // Glacial ice-brick courses
+        fg.fillStyle = p.faceHi;
+        fg.fillRect(1, 9, 6, 3);
+        fg.fillRect(9, 9, 6, 3);
+        fg.fillRect(4, 13, 8, 2);
+        // Crisp icy bevel highlights on bricks
+        fg.fillStyle = p.topHi;
+        fg.fillRect(1, 9, 6, 1);
+        fg.fillRect(9, 9, 6, 1);
+        fg.fillRect(4, 13, 8, 1);
+        // Deep sapphire brick mortar & bottom edge
+        fg.fillStyle = p.faceLo;
+        fg.fillRect(0, 12, 16, 1);
+        fg.fillRect(7, 9, 1, 3);
+        fg.fillRect(3, 13, 1, 3);
+        fg.fillRect(12, 13, 1, 3);
+        fg.fillRect(0, 15, 16, 1);
+
+        // Crystalline hanging icicles along the wall front overhang
+        // Left prominent icicle (x=2..4, y=8..13)
+        fg.fillStyle = '#38bdf8';
+        fg.fillRect(2, 8, 3, 2);
+        fg.fillRect(3, 10, 2, 2);
+        fg.fillRect(3, 12, 1, 2);
+        fg.fillStyle = p.accent;
+        fg.fillRect(2, 8, 2, 1);
+        fg.fillRect(3, 9, 1, 3);
+        fg.fillStyle = '#f0f9ff';
+        fg.fillRect(3, 8, 1, 2);
+
+        // Center-right sharp icicle (x=9..10, y=8..12)
+        fg.fillStyle = '#38bdf8';
+        fg.fillRect(9, 8, 2, 2);
+        fg.fillRect(9, 10, 1, 2);
+        fg.fillStyle = p.accent;
+        fg.fillRect(9, 8, 1, 3);
+
+        // Far-right tall crystal icicle (x=13..14, y=8..14)
+        fg.fillStyle = '#38bdf8';
+        fg.fillRect(13, 8, 2, 2);
+        fg.fillRect(13, 10, 2, 2);
+        fg.fillRect(14, 12, 1, 2);
+        fg.fillStyle = p.accent;
+        fg.fillRect(13, 8, 1, 3);
+        fg.fillRect(14, 11, 1, 2);
+        fg.fillStyle = '#f0f9ff';
+        fg.fillRect(13, 8, 1, 1);
+
+        TILES.wallsFront[bk] = frontC;
+        return;
+      }
 
       // Solid top roof/wall cap (when no floor directly below)
       const topC = createCanvas(16, 16);
@@ -3101,9 +3341,6 @@
       if (bk === '1') {
         fg.fillRect(2, 9, 2, 2);
         fg.fillRect(3, 11, 1, 1);
-      } else if (bk === '2') {
-        fg.fillRect(4, 9, 2, 2);
-        fg.fillRect(11, 9, 1, 3);
       } else if (bk === '3') {
         fg.fillRect(6, 12, 3, 1);
       }

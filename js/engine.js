@@ -311,7 +311,7 @@
     const btnResume = document.getElementById('btn-resume');
     const btnBackLobby = document.getElementById('btn-back-lobby');
     if (dom.pauseTitle) dom.pauseTitle.textContent = isLobbyPause ? '⚙️ 系統選單' : '⏸️ 遊戲暫停';
-    if (dom.pauseInfo) dom.pauseInfo.textContent = isLobbyPause ? '當前位置：🏰 騎士客廳' : `當前關卡：${stage.biome}-${stage.level} ${world.biome.name}`;
+    if (dom.pauseInfo) dom.pauseInfo.textContent = isLobbyPause ? '當前位置：🏰 騎士客廳' : (stage.biome === 3 && stage.level === 6 ? '當前關卡：3-6 魔法石聖殿' : `當前關卡：${stage.biome}-${stage.level} ${world.biome.name}`);
     if (btnResume) btnResume.textContent = isLobbyPause ? '▶ 返回騎士客廳' : '▶ 繼續冒險';
     if (btnBackLobby) btnBackLobby.style.display = isLobbyPause ? 'none' : '';
     dom.pauseModal.classList.add('open');
@@ -410,7 +410,8 @@
     dom.hudBot.style.display = 'flex';
     dom.buffsRow.style.display = 'flex';
     dom.stageBadge.style.display = 'block';
-    dom.stageBadge.textContent = `${biomeIdx}-${levelIdx} · ${biomeDef.name}${levelIdx === 5 ? ' [領主關]' : ''}`;
+    const isSanctuary = (biomeIdx === 3 && levelIdx === 6);
+    dom.stageBadge.textContent = isSanctuary ? '3-6 · 魔法石聖殿' : `${biomeIdx}-${levelIdx} · ${biomeDef.name}${levelIdx === 5 ? ' [領主關]' : ''}`;
     miniCanvas.style.display = 'block';
     dom.bossWrap.style.display = 'none';
 
@@ -428,7 +429,7 @@
 
     AUDIO.setTrack(levelIdx === 5 ? 'dungeon' : 'dungeon');
     updateHUD();
-    showToast(`進入 ${biomeIdx}-${levelIdx} ${biomeDef.name}`, 2.0);
+    showToast(isSanctuary ? '✨ 進入 3-6 魔法石聖殿！奪回魔法石吧！' : `進入 ${biomeIdx}-${levelIdx} ${biomeDef.name}`, isSanctuary ? 3.0 : 2.0);
   }
 
   // ============================================================
@@ -436,6 +437,46 @@
   // ============================================================
   function startRoomEncounter(room) {
     world.lockRoom(room);
+    // Pull pet & allies inside the combat/boss room if they were lagging outside the doors
+    if (player && room) {
+      const minX = room.tx * 32 + 24;
+      const maxX = (room.tx + room.tw) * 32 - 24;
+      const minY = room.ty * 32 + 24;
+      const maxY = (room.ty + room.th) * 32 - 24;
+      const toCx = room.cx - player.x;
+      const toCy = room.cy - player.y;
+      const toLen = Math.hypot(toCx, toCy) || 1;
+      const dirX = toCx / toLen;
+      const dirY = toCy / toLen;
+      const perpX = -dirY;
+      const perpY = dirX;
+      const companions = [];
+      if (pet) companions.push(pet);
+      for (const al of allies) if (al) companions.push(al);
+      companions.forEach((u, idx) => {
+        if (u.x < minX || u.x > maxX || u.y < minY || u.y > maxY) {
+          const side = (idx % 2 === 0 ? 1 : -1) * (1 + Math.floor(idx / 2) * 0.5);
+          const candidates = [
+            [player.x + dirX * 18 + perpX * side * 14, player.y + dirY * 18 + perpY * side * 14],
+            [player.x + dirX * 18, player.y + dirY * 18],
+            [player.x + 18, player.y],
+            [player.x - 18, player.y],
+            [player.x, player.y + 18],
+            [player.x, player.y - 18]
+          ];
+          let tx = player.x, ty = player.y;
+          for (const [nx, ny] of candidates) {
+            if (nx >= minX && nx <= maxX && ny >= minY && ny <= maxY && world.isWalkable(nx, ny, 10)) {
+              tx = nx; ty = ny;
+              break;
+            }
+          }
+          u.x = tx;
+          u.y = ty;
+          VFX.spawnParticles(u.x, u.y, '#93c5fd', 8, 90);
+        }
+      });
+    }
     AUDIO.play('gate_slam');
     if (room.type === 'boss') {
       spawnBoss(room);
@@ -525,12 +566,12 @@
       world.interactables.push(bossChest);
       room.interactables.push(bossChest);
       if (stage.biome === 3 && stage.level === 5) {
-        const stone = { id: 'ms_' + Date.now(), type: 'magic_stone', x: room.cx, y: room.cy, radius: 38, label: '魔法石 (奪回通關)', shortLabel: '奪回魔法石', roomId: room.id };
-        world.interactables.push(stone);
-        room.interactables.push(stone);
+        const portal = { id: 'bp_' + Date.now(), type: 'portal', x: room.cx, y: room.cy, radius: 38, label: '進入 3-6 魔法石聖殿', shortLabel: '前往聖殿', roomId: room.id };
+        world.interactables.push(portal);
+        room.interactables.push(portal);
         VFX.addShockwave(room.cx, room.cy, 96, '#fde047');
-        VFX.spawnParticles(room.cx, room.cy, '#fde047', 28, 160);
-        showToast('🎉 擊敗最終領主！魔法石已現身中央，按 F 互動奪回通關！', 3.6);
+        VFX.spawnParticles(room.cx, room.cy, '#38bdf8', 28, 160);
+        showToast('🏆 最終領主擊破！傳送門已開啟，按 F 進入 3-6 魔法石聖殿！', 3.6);
       } else {
         const portal = { id: 'bp_' + Date.now(), type: 'portal', x: room.cx, y: room.cy, radius: 38, label: '傳送門 (前往下一關)', shortLabel: '進入下一關', roomId: room.id };
         world.interactables.push(portal);
@@ -599,23 +640,29 @@
           }
         }
       }
-      // Destroy or reflect enemy bullets
+      // Destroy or reflect enemy bullets (authentic Soul Knight melee bullet-clearing)
+      let clearedBullets = 0;
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        if (!b.fromPlayer) {
-          const d = dist(player.x, player.y, b.x, b.y);
-          if (d <= range + b.r) {
-            const ba = Math.atan2(b.y - player.y, b.x - player.x);
-            if (Math.abs(angleDiff(angle, ba)) <= arc / 2 + 0.35) {
-              if (hasBuff('melee_reflect')) {
-                b.fromPlayer = true; b.vx = -b.vx * 1.45; b.vy = -b.vy * 1.45; b.color = '#38bdf8'; b.dmg = Math.max(5, b.dmg * 2);
-              } else {
-                VFX.spawnParticles(b.x, b.y, '#e2e8f0', 4, 80);
-                bullets.splice(i, 1);
-              }
+        if (!b || b.fromPlayer) continue;
+        const d = dist(player.x, player.y, b.x, b.y);
+        if (d <= range + (b.r || 4) + 12) {
+          const ba = Math.atan2(b.y - player.y, b.x - player.x);
+          if (d <= 28 || Math.abs(angleDiff(angle, ba)) <= (w.arc || 1.35)) {
+            if (hasBuff('melee_reflect')) {
+              b.fromPlayer = true; b.vx = -b.vx * 1.45; b.vy = -b.vy * 1.45; b.color = '#38bdf8'; b.dmg = Math.max(5, (b.dmg || 3) * 2);
+              VFX.spawnParticles(b.x, b.y, '#38bdf8', 5, 110);
+            } else {
+              VFX.spawnParticles(b.x, b.y, '#e0f2fe', 5, 110);
+              VFX.spawnParticles(b.x, b.y, '#67e8f9', 4, 95);
+              bullets.splice(i, 1);
             }
+            clearedBullets++;
           }
         }
+      }
+      if (clearedBullets > 0) {
+        AUDIO.play('shield_block');
       }
       if (w.iceSpikes) {
         for (let k = -1; k <= 1; k++) {
@@ -1439,6 +1486,12 @@
   }
 
   function advanceStage() {
+    if (stage.biome === 3 && stage.level === 5) {
+      stage.biome = 3;
+      stage.level = 6;
+      loadStage(3, 6);
+      return;
+    }
     const showBuff = (
       (stage.biome === 1 && (stage.level === 1 || stage.level === 3 || stage.level === 5)) ||
       (stage.biome === 2 && (stage.level === 2 || stage.level === 5)) ||
@@ -3346,7 +3399,8 @@
       shop:     { fill: '#0f766e', border: '#5eead4', icon: '$',  iconCol: '#ccfbf1' },
       special:  { fill: '#6d28d9', border: '#c4b5fd', icon: '!',  iconCol: '#ede9fe' },
       boss:     { fill: '#991b1b', border: '#fca5a5', icon: '☠',  iconCol: '#fee2e2' },
-      portal:   { fill: '#0891b2', border: '#67e8f9', icon: '◎',  iconCol: '#ecfeff', glow: '#22d3ee' }
+      portal:   { fill: '#0891b2', border: '#67e8f9', icon: '◎',  iconCol: '#ecfeff', glow: '#22d3ee' },
+      sanctuary:{ fill: '#0284c7', border: '#fde047', icon: '💎', iconCol: '#fef08a', glow: '#38bdf8' }
     };
 
     const pulse = 0.5 + 0.5 * Math.sin(globalTime * 7.5);
