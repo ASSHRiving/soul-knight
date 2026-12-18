@@ -4,31 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>元氣騎士 Soul Knight — 完整像素重製版</title>
-<link rel="stylesheet" href="css/styles.css?v=2.6.0">
+<link rel="stylesheet" href="css/styles.css?v=2.7.0">
 </head>
 <body>
 <div id="game-wrap">
   <canvas id="game-canvas"></canvas>
 
-  <!-- Top-Left: Authentic Soul Knight Status Frame & Buffs -->
+  <!-- Top-Left: Open Diegetic Status Bars & Floating Buff Glyphs -->
   <div id="hud-top-left">
     <div class="status-panel">
       <div class="bar-row">
-        <span class="bar-icon bar-icon-hp">❤️</span>
+        <span class="bar-icon bar-icon-hp"><span class="px-ic" data-icon="hp" data-size="16"></span></span>
         <div class="bar-track">
           <div id="hp-fill" class="bar-fill hp" style="width:100%"></div>
           <div id="hp-text" class="bar-text">7/7</div>
         </div>
       </div>
       <div class="bar-row">
-        <span class="bar-icon bar-icon-sh">🛡️</span>
+        <span class="bar-icon bar-icon-sh"><span class="px-ic" data-icon="shield" data-size="16"></span></span>
         <div class="bar-track">
           <div id="sh-fill" class="bar-fill shield" style="width:100%"></div>
           <div id="sh-text" class="bar-text">6/6</div>
         </div>
       </div>
       <div class="bar-row">
-        <span class="bar-icon bar-icon-en">⚡</span>
+        <span class="bar-icon bar-icon-en"><span class="px-ic" data-icon="energy" data-size="16"></span></span>
         <div class="bar-track">
           <div id="en-fill" class="bar-fill energy" style="width:100%"></div>
           <div id="en-text" class="bar-text">200/200</div>
@@ -38,26 +38,26 @@
     <div id="buffs-row"></div>
   </div>
 
-  <!-- Top-Center: Stage Plaque, Lobby Select Banner & Boss HP Bar -->
+  <!-- Top-Center: Borderless Stage Title, Lobby Select Banner & Boss HP Bar -->
   <div id="hud-top-center">
-    <div id="stage-badge">🏰 騎士客廳</div>
-    <div id="lobby-select-banner">👆 點擊客廳中任意一位英雄開始冒險</div>
+    <div id="stage-badge">騎士客廳</div>
+    <div id="lobby-select-banner">點擊客廳中任意一位英雄開始冒險</div>
     <div id="boss-bar-wrap" style="display:none">
       <div id="boss-name">BOSS</div>
       <div id="boss-track"><div id="boss-fill"></div></div>
     </div>
   </div>
 
-  <!-- Top-Right: Currency, Compact Icon Controls & Minimap -->
+  <!-- Top-Right: Flat Currency, Borderless Pixel Controls & Tactical Minimap -->
   <div id="hud-top-right">
     <div class="currency-row">
-      <span class="coin-badge">🪙 <span id="coins-val">0</span></span>
-      <span class="gem-badge">💎 <span id="gems-val">600</span></span>
-      <button id="btn-autoaim" class="hud-btn" title="自動瞄準">🎯</button>
-      <button id="btn-bgm" class="hud-btn" title="背景音樂">🎵</button>
-      <button id="btn-mute" class="hud-btn" title="音效開關">🔊</button>
-      <button id="btn-touch-toggle" class="hud-btn" title="觸控搖桿">📱</button>
-      <button id="btn-pause" class="hud-btn" title="暫停">⏸️</button>
+      <span class="coin-badge"><span class="px-ic" data-icon="coin" data-size="16"></span><span id="coins-val">0</span></span>
+      <span class="gem-badge"><span class="px-ic" data-icon="gem" data-size="16"></span><span id="gems-val">600</span></span>
+      <button id="btn-autoaim" class="hud-btn" title="自動瞄準"><span class="px-ic" data-icon="autoaim" data-size="18"></span></button>
+      <button id="btn-bgm" class="hud-btn" title="背景音樂"><span class="px-ic" data-icon="bgm" data-size="18"></span></button>
+      <button id="btn-mute" class="hud-btn" title="音效開關"><span class="px-ic" data-icon="sfx_on" data-size="18"></span></button>
+      <button id="btn-touch-toggle" class="hud-btn" title="觸控搖桿"><span class="px-ic" data-icon="touch" data-size="18"></span></button>
+      <button id="btn-pause" class="hud-btn" title="暫停"><span class="px-ic" data-icon="pause" data-size="18"></span></button>
     </div>
     <canvas id="minimap-canvas" width="300" height="220"></canvas>
   </div>
@@ -65,12 +65,12 @@
   <!-- Hidden on Desktop (in-world Canvas [F] badges used instead); minimal fallback for touch -->
   <button id="interact-prompt" style="display:none">按 F 互動</button>
 
-  <!-- Bottom-Right: Authentic Soul Knight Weapon Cards & Circular Hero Skill Button -->
+  <!-- Bottom-Right: Open Weapon Slots & Skill Rune -->
   <div id="hud-bottom">
     <div id="w-slot-0" class="weapon-slot active">
       <div class="weapon-slot-top">
         <canvas id="w0-icon" class="weapon-icon-canvas" width="56" height="34"></canvas>
-        <span id="w0-en" class="weapon-energy-badge">⚡0</span>
+        <span id="w0-en" class="weapon-energy-badge"><span class="px-ic" data-icon="energy" data-size="12"></span>0</span>
       </div>
       <div class="weapon-name" id="w0-name">破舊的手槍</div>
       <div class="weapon-meta"><span id="w0-dmg">傷 4</span></div>
@@ -90,10 +90,10 @@
     </button>
   </div>
 
-  <!-- Centered Two-Column Hero Showcase Modal -->
+  <!-- Open Dark-Stage Hero Showcase Overlay -->
   <div id="hero-card-popup" aria-hidden="true">
     <div class="hc-modal-card">
-      <button id="btn-hc-close" class="hc-close-x" title="關閉 (Esc)">✕</button>
+      <button id="btn-hc-close" class="hc-close-x" title="關閉 (Esc)"><span class="px-ic" data-icon="close" data-size="16"></span></button>
       <div class="hc-stage">
         <div class="hc-portrait-frame">
           <canvas id="hero-portrait-canvas" width="144" height="144"></canvas>
@@ -106,24 +106,24 @@
             <span id="hc-name">騎士</span>
             <span id="hc-lv">Lv.1</span>
           </div>
-          <div class="hc-weapon-tag">🗡️ 初始武器：<span id="hc-weapon">破舊的手槍</span></div>
+          <div class="hc-weapon-tag"><span class="px-ic" data-icon="weapon" data-size="16"></span>初始武器：<span id="hc-weapon">破舊的手槍</span></div>
         </div>
 
         <div class="hc-stats-grid">
-          <div class="hc-stat-pill hc-stat-hp"><span class="hc-stat-ic">❤️</span><span id="hc-hp">7</span></div>
-          <div class="hc-stat-pill hc-stat-sh"><span class="hc-stat-ic">🛡️</span><span id="hc-sh">6</span></div>
-          <div class="hc-stat-pill hc-stat-en"><span class="hc-stat-ic">⚡</span><span id="hc-en">200</span></div>
-          <div class="hc-stat-pill hc-stat-cr"><span class="hc-stat-ic">🎯</span><span id="hc-crit">5%</span></div>
+          <div class="hc-stat-pill hc-stat-hp"><span class="px-ic" data-icon="hp" data-size="16"></span><span id="hc-hp">7</span></div>
+          <div class="hc-stat-pill hc-stat-sh"><span class="px-ic" data-icon="shield" data-size="16"></span><span id="hc-sh">6</span></div>
+          <div class="hc-stat-pill hc-stat-en"><span class="px-ic" data-icon="energy" data-size="16"></span><span id="hc-en">200</span></div>
+          <div class="hc-stat-pill hc-stat-cr"><span class="px-ic" data-icon="crit" data-size="16"></span><span id="hc-crit">5%</span></div>
         </div>
 
         <div class="hc-skill-box">
-          <div class="hc-skill-head">✨ 主動技能：<span id="hc-skill-name">火力全開</span></div>
+          <div class="hc-skill-head"><span class="px-ic" data-icon="skill" data-size="16"></span>主動技能：<span id="hc-skill-name">火力全開</span></div>
           <div id="hc-skill-desc" class="hc-skill-desc">短時間內雙持當前武器，射速與火力倍增。</div>
         </div>
 
         <div class="hc-actions">
-          <button id="btn-hc-upgrade" class="btn-upgrade">⬆️ 升級 💎 150</button>
-          <button id="btn-hc-confirm" class="btn-primary">⚔️ 確認選擇</button>
+          <button id="btn-hc-upgrade" class="btn-upgrade"><span class="px-ic" data-icon="upgrade" data-size="16"></span>升級 <span class="px-ic" data-icon="gem" data-size="14"></span> 150</button>
+          <button id="btn-hc-confirm" class="btn-primary"><span class="px-ic" data-icon="sword" data-size="16"></span>確認選擇</button>
         </div>
       </div>
     </div>
@@ -154,33 +154,33 @@
         <div class="game-sublogo">SOUL KNIGHT</div>
       </div>
       <div class="title-cta-wrap">
-        <button id="btn-start-lobby" class="btn-title-start">⚔️ 開始遊戲</button>
+        <button id="btn-start-lobby" class="btn-title-start"><span class="px-ic" data-icon="sword" data-size="22"></span>開始遊戲</button>
       </div>
     </div>
-    <div class="title-version">v2.6.0</div>
+    <div class="title-version">v2.7.0</div>
   </div>
 
-  <!-- Hero Roster Modal -->
+  <!-- Open Hero Roster Overlay -->
   <div id="hero-modal" class="overlay">
     <div class="modal">
-      <div class="modal-title">🏰 英雄選擇與鍛造強化</div>
-      <div class="modal-sub">點擊切換出戰英雄，消耗藍幣 💎 永久強化生命、護盾、能量與冷卻</div>
+      <div class="modal-title"><span class="px-ic" data-icon="hero" data-size="24"></span>英雄選擇與鍛造強化</div>
+      <div class="modal-sub">點擊切換出戰英雄，消耗藍幣 <span class="px-ic" data-icon="gem" data-size="14"></span> 永久強化生命、護盾、能量與冷卻</div>
       <div id="hero-grid" class="hero-grid"></div>
       <div class="hero-modal-footer">
-        <button id="btn-upgrade-hero" class="btn-upgrade">⬆️ 升級當前英雄 (💎 150)</button>
+        <button id="btn-upgrade-hero" class="btn-upgrade"><span class="px-ic" data-icon="upgrade" data-size="16"></span>升級當前英雄 (<span class="px-ic" data-icon="gem" data-size="14"></span> 150)</button>
         <div class="modal-actions" style="margin-top:0;">
           <button id="btn-close-hero" class="btn-secondary">返回客廳</button>
-          <button id="btn-hero-enter" class="btn-primary">🚪 帶裝進入地牢</button>
+          <button id="btn-hero-enter" class="btn-primary"><span class="px-ic" data-icon="door" data-size="16"></span>帶裝進入地牢</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Drink Vending Machine Modal -->
+  <!-- Open Drink Vending Machine Overlay -->
   <div id="drink-modal" class="overlay">
-    <div class="modal" style="max-width:500px;">
-      <div class="modal-title">🥤 客廳飲料販賣機</div>
-      <div class="modal-sub">出發前喝杯飲料獲得本次地牢永久增益！</div>
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-title"><span class="px-ic" data-icon="drink" data-size="24"></span>客廳飲料販賣機</div>
+      <div class="modal-sub">出發前喝杯飲料獲得本次地牢永久增益</div>
       <div id="drink-grid" class="drink-grid"></div>
       <div class="modal-actions">
         <button id="btn-close-drink" class="btn-secondary">關閉</button>
@@ -188,7 +188,7 @@
     </div>
   </div>
 
-  <!-- Redesigned Authentic Soul Knight Buff Selection Modal -->
+  <!-- Open Buff Altar Selection Overlay -->
   <div id="buff-modal" class="overlay">
     <div class="modal buff-modal-frame">
       <div class="buff-banner">
@@ -196,33 +196,33 @@
         <span class="buff-banner-text">選擇一項天賦</span>
         <span class="buff-banner-ornament">✦</span>
       </div>
-      <div class="modal-sub buff-modal-sub">通關獎勵！點擊天賦徽章永久強化本次冒險</div>
+      <div class="modal-sub buff-modal-sub">通關獎勵 · 點擊天賦徽章永久強化本次冒險</div>
       <div id="buff-grid" class="buff-grid"></div>
     </div>
   </div>
 
-  <!-- Pause / System Menu Modal -->
+  <!-- Open Atmospheric Pause / System Menu -->
   <div id="pause-modal" class="overlay">
-    <div class="modal" style="max-width:410px;text-align:center;">
-      <div class="modal-title" id="pause-title">⏸️ 遊戲暫停</div>
+    <div class="modal">
+      <div class="modal-title" id="pause-title"><span class="px-ic" data-icon="pause" data-size="24"></span>遊戲暫停</div>
       <div class="modal-sub" id="pause-info">當前關卡：1-1</div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button id="btn-resume" class="btn-primary">▶ 繼續冒險</button>
-        <button id="btn-pause-tutorial" class="btn-secondary">📖 遊戲教學與鍵位</button>
-        <button id="btn-pause-hero" class="btn-secondary">🛡️ 查看英雄 / 技能說明</button>
-        <button id="btn-back-lobby" class="btn-secondary">🏰 返回騎士客廳</button>
-        <button id="btn-back-title" class="btn-secondary">🏠 返回遊戲首頁</button>
+      <div class="pause-menu-list">
+        <button id="btn-resume" class="btn-primary"><span class="px-ic" data-icon="play" data-size="16"></span>繼續冒險</button>
+        <button id="btn-pause-tutorial" class="btn-secondary"><span class="px-ic" data-icon="book" data-size="16"></span>遊戲教學與鍵位</button>
+        <button id="btn-pause-hero" class="btn-secondary"><span class="px-ic" data-icon="hero" data-size="16"></span>查看英雄 / 技能說明</button>
+        <button id="btn-back-lobby" class="btn-secondary"><span class="px-ic" data-icon="lobby" data-size="16"></span>返回騎士客廳</button>
+        <button id="btn-back-title" class="btn-secondary"><span class="px-ic" data-icon="home" data-size="16"></span>返回遊戲首頁</button>
       </div>
     </div>
   </div>
 
-  <!-- Game Tutorial & Controls Modal -->
+  <!-- Open Game Tutorial & Controls Overlay -->
   <div id="tutorial-modal" class="overlay">
-    <div class="modal" style="max-width:620px;">
-      <div class="modal-title">📖 遊戲教學與鍵位操作</div>
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-title"><span class="px-ic" data-icon="book" data-size="24"></span>遊戲教學與鍵位操作</div>
       <div class="modal-sub">元氣騎士 · 完整冒險流程與操作指南</div>
       <div class="tutorial-flow">
-        <div class="tutorial-section-title">🗺️ 冒險流程</div>
+        <div class="tutorial-section-title"><span class="px-ic" data-icon="lobby" data-size="16"></span>冒險流程</div>
         <p>
           魔法石被奪走了！先在<strong>騎士客廳</strong>點擊英雄挑選角色、開啟起手寶箱、喝飲料取得永久增益，準備完成後靠近上方地牢大門按 <span class="kbd">F</span> 踏入 <strong>1-1 至 3-5</strong> 隨機地牢。
         </p>
@@ -230,7 +230,7 @@
           普通層（1-1～3-4）清完怪物後前往獨立的<strong>傳送門房間</strong>按 <span class="kbd">F</span> 進入下一層；領主層（1-5 / 2-5 / 3-5）擊敗三大領主後，傳送門會直接現身於 Boss 房中央，擊破 3-5 領主後即可踏入 <strong>3-6 魔法石聖殿</strong>奪回魔法石！
         </p>
       </div>
-      <div class="tutorial-section-title" style="margin-bottom:10px;">⌨️ 鍵位說明</div>
+      <div class="tutorial-section-title" style="margin-bottom:12px;"><span class="px-ic" data-icon="touch" data-size="16"></span>鍵位說明</div>
       <div class="controls-grid">
         <div><span class="kbd">WASD</span> / 方向鍵 移動</div>
         <div><span class="kbd">左鍵</span> / <span class="kbd">J</span> 射擊或揮砍</div>
@@ -245,37 +245,38 @@
     </div>
   </div>
 
-  <!-- End Run Summary Modal (Spacious Pixel-Arcade Layout + Gem Revive) -->
+  <!-- Cinematic Open End Screen (NO nested KPI cards + 1x Gem Revive) -->
   <div id="end-modal" class="overlay">
     <div class="end-panel" id="end-panel" role="dialog" aria-modal="true" aria-labelledby="end-title">
       <div class="end-banner">
         <div class="end-kicker" id="end-kicker">RUN COMPLETE</div>
-        <h2 class="end-title" id="end-title">🏆 通關成功！</h2>
+        <h2 class="end-title" id="end-title"><span class="px-ic" data-icon="trophy" data-size="36"></span>通關成功！</h2>
         <p class="end-sub" id="end-sub">魔法石的光芒再次照耀了地牢世界！</p>
       </div>
       <div id="end-stats" class="end-kpis"></div>
       <div id="end-meta" class="end-meta"></div>
       <div id="end-wallet-bar" class="end-wallet-bar" style="display:none">
         <span class="end-wallet-label">目前持有藍幣</span>
-        <span class="end-wallet-val" id="end-wallet-val">0 💎</span>
+        <span class="end-wallet-val" id="end-wallet-val">0 <span class="px-ic" data-icon="gem" data-size="16"></span></span>
       </div>
       <div class="end-actions">
         <button id="btn-end-revive" class="btn-end-revive" type="button" style="display:none">
-          <span class="btn-end-main">💎 寶石復活</span>
-          <span class="btn-end-cost" id="btn-end-revive-sub">消耗 200 💎</span>
+          <span class="btn-end-main"><span class="px-ic" data-icon="revive" data-size="20"></span>寶石復活</span>
+          <span class="btn-end-cost" id="btn-end-revive-sub">消耗 200 <span class="px-ic" data-icon="gem" data-size="12"></span></span>
         </button>
-        <button id="btn-end-lobby" class="btn-end-lobby" type="button">🏰 返回客廳</button>
+        <button id="btn-end-lobby" class="btn-end-lobby" type="button"><span class="px-ic" data-icon="lobby" data-size="18"></span>返回客廳</button>
       </div>
     </div>
   </div>
 </div>
 
-<script src="js/data.js"></script>
-<script src="js/weapons_arsenal_1.js"></script>
-<script src="js/weapons_arsenal_2.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/dungeon.js"></script>
-<script src="js/audio_vfx.js"></script>
-<script src="js/engine.js"></script>
+<script src="js/ui_icons.js?v=2.7.0"></script>
+<script src="js/data.js?v=2.7.0"></script>
+<script src="js/weapons_arsenal_1.js?v=2.7.0"></script>
+<script src="js/weapons_arsenal_2.js?v=2.7.0"></script>
+<script src="js/sprites.js?v=2.7.0"></script>
+<script src="js/dungeon.js?v=2.7.0"></script>
+<script src="js/audio_vfx.js?v=2.7.0"></script>
+<script src="js/engine.js?v=2.7.0"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   const WORLD = SK.WORLD;
   const AUDIO = SK.AUDIO;
   const VFX = SK.VFX;
+  const UI_ICONS = SK.UI_ICONS || { svg: () => '', mountAll: () => {} };
 
   const TILE = WORLD.TILE;
   const SAVE_KEY = 'soul_knight_pro_save_v2';
@@ -247,10 +248,10 @@
 
     if (dom.btnHcUpgrade) {
       const cost = 150 + upg * 100;
-      dom.btnHcUpgrade.textContent = upg >= 5 ? '✨ 已滿級' : `⬆️ 升級 💎 ${cost}`;
+      dom.btnHcUpgrade.innerHTML = upg >= 5 ? `${UI_ICONS.svg('star', 16)}已滿級` : `${UI_ICONS.svg('upgrade', 16)}升級 ${UI_ICONS.svg('gem', 14)} ${cost}`;
     }
     if (dom.btnHcConfirm) {
-      dom.btnHcConfirm.textContent = lobbySelected ? '🔄 切換英雄' : '⚔️ 確認選擇';
+      dom.btnHcConfirm.innerHTML = lobbySelected ? `${UI_ICONS.svg('swap', 16)}切換英雄` : `${UI_ICONS.svg('sword', 16)}確認選擇`;
     }
 
     dom.heroCardPopup.classList.add('open');
@@ -275,14 +276,14 @@
       dom.hudTL.style.display = 'flex';
       dom.hudBot.style.display = 'flex';
       dom.buffsRow.style.display = 'flex';
-      dom.stageBadge.textContent = '🏰 騎士客廳';
+      dom.stageBadge.textContent = '騎士客廳';
       AUDIO.play('skill');
       VFX.spawnParticles(player.x, player.y, player.def.color, 18, 120);
-      showToast(`⚔️ 已選擇【${player.def.name}】！靠近上方地牢大門按 F 進入地牢`, 2.4);
+      showToast(`已選擇【${player.def.name}】！靠近上方地牢大門按 F 進入地牢`, 2.4);
     } else {
       switchLobbyHero(chosenId);
       AUDIO.play('skill');
-      showToast(`🔄 已切換為【${player.def.name}】！`, 2.0);
+      showToast(`已切換為【${player.def.name}】！`, 2.0);
     }
     updateHUD();
   }
@@ -322,9 +323,9 @@
     const isLobbyPause = (pauseReturnState === 'LOBBY');
     const btnResume = document.getElementById('btn-resume');
     const btnBackLobby = document.getElementById('btn-back-lobby');
-    if (dom.pauseTitle) dom.pauseTitle.textContent = isLobbyPause ? '⚙️ 系統選單' : '⏸️ 遊戲暫停';
-    if (dom.pauseInfo) dom.pauseInfo.textContent = isLobbyPause ? '當前位置：🏰 騎士客廳' : (stage.biome === 3 && stage.level === 6 ? '當前關卡：3-6 魔法石聖殿' : `當前關卡：${stage.biome}-${stage.level} ${world.biome.name}`);
-    if (btnResume) btnResume.textContent = isLobbyPause ? '▶ 返回騎士客廳' : '▶ 繼續冒險';
+    if (dom.pauseTitle) dom.pauseTitle.innerHTML = isLobbyPause ? `${UI_ICONS.svg('gear', 24)}系統選單` : `${UI_ICONS.svg('pause', 24)}遊戲暫停`;
+    if (dom.pauseInfo) dom.pauseInfo.textContent = isLobbyPause ? '當前位置：騎士客廳' : (stage.biome === 3 && stage.level === 6 ? '當前關卡：3-6 魔法石聖殿' : `當前關卡：${stage.biome}-${stage.level} ${world.biome.name}`);
+    if (btnResume) btnResume.innerHTML = isLobbyPause ? `${UI_ICONS.svg('play', 16)}返回騎士客廳` : `${UI_ICONS.svg('play', 16)}繼續冒險`;
     if (btnBackLobby) btnBackLobby.style.display = isLobbyPause ? 'none' : '';
     dom.pauseModal.classList.add('open');
     syncCanvasCursor();
@@ -357,15 +358,17 @@
     dom.buffsRow.style.display = 'none';
     dom.interactBtn.style.display = 'none';
     dom.stageBadge.style.display = 'block';
-    dom.stageBadge.textContent = '🏰 騎士客廳';
+    dom.stageBadge.textContent = '騎士客廳';
     if (dom.lobbySelectBanner) dom.lobbySelectBanner.classList.add('open');
 
     bullets = []; enemies = []; pickups = []; hazardPools = []; spawnTelegraphs = []; allies = [];
     VFX.clear();
 
+    SPRITES.init();
     world = WORLD.createLobby();
     player = null;
     pet = createPet(world.width / 2 + 24, world.height / 2 + 12);
+    resizeCanvas();
     updateCameraZoom();
     cam.x = world.width / 2;
     cam.y = world.height / 2;
@@ -375,6 +378,10 @@
     dom.coinsVal.textContent = '0';
     dom.gemsVal.textContent = saveData.gems;
 
+    if (!rafId) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
     AUDIO.setTrack('lobby');
   }
 
@@ -441,7 +448,7 @@
 
     AUDIO.setTrack(levelIdx === 5 ? 'dungeon' : 'dungeon');
     updateHUD();
-    showToast(isSanctuary ? '✨ 進入 3-6 魔法石聖殿！奪回魔法石吧！' : `進入 ${biomeIdx}-${levelIdx} ${biomeDef.name}`, isSanctuary ? 3.0 : 2.0);
+    showToast(isSanctuary ? '進入 3-6 魔法石聖殿！奪回魔法石吧！' : `進入 ${biomeIdx}-${levelIdx} ${biomeDef.name}`, isSanctuary ? 3.0 : 2.0);
   }
 
   // ============================================================
@@ -526,7 +533,7 @@
       roomId: room.id
     });
     dom.bossWrap.style.display = 'block';
-    dom.bossName.textContent = `☠️ ${b.name}`;
+    dom.bossName.innerHTML = `${UI_ICONS.svg('skull', 16)}<span>${b.name}</span>`;
     dom.bossFill.style.width = '100%';
     AUDIO.setTrack('boss');
     AUDIO.play('boss_roar');
@@ -567,7 +574,7 @@
           (c.toRoomId === room.id && c.fromRoomId === world.portalRoom.id)
         );
         if (bordersPortal) {
-          showToast('🌀 通往傳送門房間的大門已開啟！', 2.6);
+          showToast('通往傳送門房間的大門已開啟！', 2.6);
         }
       }
     } else if (room.type === 'boss') {
@@ -583,14 +590,14 @@
         room.interactables.push(portal);
         VFX.addShockwave(room.cx, room.cy, 96, '#fde047');
         VFX.spawnParticles(room.cx, room.cy, '#38bdf8', 28, 160);
-        showToast('🏆 最終領主擊破！傳送門已開啟，按 F 進入 3-6 魔法石聖殿！', 3.6);
+        showToast('最終領主擊破！傳送門已開啟，按 F 進入 3-6 魔法石聖殿！', 3.6);
       } else {
         const portal = { id: 'bp_' + Date.now(), type: 'portal', x: room.cx, y: room.cy, radius: 38, label: '傳送門 (前往下一關)', shortLabel: '進入下一關', roomId: room.id };
         world.interactables.push(portal);
         room.interactables.push(portal);
         VFX.addShockwave(room.cx, room.cy, 88, '#38bdf8');
         VFX.spawnParticles(room.cx, room.cy, '#38bdf8', 24, 150);
-        showToast('🏆 領主擊破！傳送門已在中央開啟，按 F 進入下一關！', 3.2);
+        showToast('領主擊破！傳送門已在中央開啟，按 F 進入下一關！', 3.2);
       }
     }
     updateHUD();
@@ -881,7 +888,7 @@
     VFX.spawnParticles(e.x, e.y, blocked ? '#93c5fd' : (isCrit ? '#fde047' : '#fff7ed'), isCrit ? 9 : 5, isCrit ? 155 : 95);
     addShake(isCrit ? 5.5 : 2.2, isCrit ? 0.11 : 0.06);
     if (isCrit && critHitstopCd <= 0 && hitstop < 0.024) { hitstop = 0.024; critHitstopCd = 0.24; }
-    VFX.addFloatText(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 6, blocked ? `${dmg}🛡️` : (isCrit ? `${dmg}!` : `${dmg}`), blocked ? '#93c5fd' : (isCrit ? '#fde047' : '#ffffff'), isCrit && !blocked);
+    VFX.addFloatText(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 6, blocked ? `${dmg} 格擋` : (isCrit ? `${dmg}!` : `${dmg}`), blocked ? '#93c5fd' : (isCrit ? '#fde047' : '#ffffff'), isCrit && !blocked);
     if (src) {
       if (src.freeze && Math.random() < (isCrit ? 0.65 : 0.28)) {
         e.freeze = Math.max(e.freeze, 1.8);
@@ -1075,7 +1082,7 @@
 
     if (player.heroId === 'paladin' && player.skillActive > 0) {
       player.energy = Math.min(player.maxEnergy, player.energy + rawAmount * 5);
-      VFX.addFloatText(player.x, player.y - 24, `+${rawAmount * 5} ⚡`, '#60a5fa', false);
+      VFX.addFloatText(player.x, player.y - 24, `+${rawAmount * 5} EN`, '#60a5fa', false);
       return;
     }
 
@@ -1108,7 +1115,7 @@
         AUDIO.play('hurt');
         VFX.spawnParticles(player.x, player.y, '#38bdf8', 14, 150);
         VFX.addShockwave(player.x, player.y, 38, '#38bdf8');
-        VFX.addFloatText(player.x, player.y - 26, `-${amount} 🛡️`, '#38bdf8', true);
+        VFX.addFloatText(player.x, player.y - 26, `-${amount} 盾`, '#38bdf8', true);
       } else {
         const overflow = amount - player.shield;
         player.shield = 0;
@@ -1212,7 +1219,7 @@
         return {
           kind: 'pickup_weapon', pickup: p, x: p.x, y: p.y,
           shortLabel: `拾取 ${p.weapon.name}`,
-          label: `🔫 按 F 拾取【${p.weapon.name}】`
+          label: `[F] 拾取【${p.weapon.name}】`
         };
       }
     }
@@ -1227,7 +1234,7 @@
             return {
               kind: 'lobby_hero', hero: h, x: s.x, y: s.y,
               shortLabel: `切換 ${h.name}`,
-              label: `${h.icon} 按 F 切換 / 升級【${h.name}】`
+              label: `[F] 切換 / 升級【${h.name}】`
             };
           }
         }
@@ -1252,11 +1259,11 @@
         ? (best.itemKind === 'weapon' && DATA.WEAPONS[best.weaponId] ? DATA.WEAPONS[best.weaponId].name : best.name)
         : (best.label || best.name || '互動');
       const shortBase = baseName.length > 14 ? baseName.split(' ')[0] : baseName;
-      const costStr = best.cost ? ` 🪙${best.cost}` : '';
+      const costStr = best.cost ? ` ${best.cost}G` : '';
       return {
         kind: 'world_int', item: best, x: best.x, y: best.y,
         shortLabel: `${shortBase}${costStr}`,
-        label: `✨ 按 F：${baseName}${costStr}`
+        label: `[F] ${baseName}${costStr}`
       };
     }
     return null;
@@ -1288,13 +1295,13 @@
       it.used = true;
       player.coins += 20;
       AUDIO.play('coin');
-      showToast('📺 觀看電視廣告獎勵：獲得 20 枚初始金幣！');
+      showToast('觀看電視廣告獎勵：獲得 20 枚初始金幣！');
       updateHUD();
     } else if (it.type === 'safe') {
       it.used = true;
       player.coins += 25;
       AUDIO.play('coin');
-      showToast('💰 從大廳保險箱取出 25 枚初始金幣！');
+      showToast('從大廳保險箱取出 25 枚初始金幣！');
       updateHUD();
     } else if (it.type === 'trash_can') {
       if (player.weapons[1]) {
@@ -1302,13 +1309,13 @@
         player.weapons.splice(player.weaponIdx, 1);
         player.weapons.push(null);
         player.weaponIdx = 0;
-        showToast(`🗑️ 已丟棄【${dropped.name}】`);
+        showToast(`已丟棄【${dropped.name}】`);
         updateHUD();
       } else {
         showToast('只剩一把武器，無法丟棄！');
       }
     } else if (it.type === 'gasha') {
-      if (saveData.gems < 50) { showToast('藍幣不足！(需要 50 💎)'); return; }
+      if (saveData.gems < 50) { showToast('藍幣不足！(需要 50 藍幣)'); return; }
       saveData.gems -= 50; persistSave();
       AUDIO.play('chest');
       const roll = Math.random();
@@ -1316,13 +1323,13 @@
         const gBiome = Math.random() < 0.25 ? 2 : 1;
         const w = cloneWeapon(pickWeightedWeapon(DATA.LOOT_POOLS[gBiome - 1], gBiome));
         giveWeaponToPlayer(w);
-        showToast(`🎰 扭蛋出金！獲得【${w.name}】（帶入地牢！）`, 2.6);
+        showToast(`扭蛋出金！獲得【${w.name}】（帶入地牢！）`, 2.6);
       } else if (roll < 0.82) {
         player.coins += 35;
-        showToast('🎰 扭蛋獲得 35 枚初始金幣！');
+        showToast('扭蛋獲得 35 枚初始金幣！');
       } else {
         saveData.gems += 120; persistSave();
-        showToast('🎰 歐皇降臨！獲得 120 💎 藍幣！');
+        showToast('歐皇降臨！獲得 120 藍幣！');
       }
       updateHUD();
     } else if (it.type === 'vending') {
@@ -1331,8 +1338,8 @@
       openHeroModal();
     } else if (it.type === 'pet_bed') {
       AUDIO.play('coin');
-      VFX.addFloatText(pet.x, pet.y - 16, '❤️ 喵~', '#f472b6', false);
-      showToast('🐱 撸了小貓，牠開心地準備陪你下地牢！');
+      VFX.addFloatText(pet.x, pet.y - 16, '喵~', '#f472b6', false);
+      showToast('撸了小貓，牠開心地準備陪你下地牢！');
     } else if (it.type === 'chest_gold' || it.type === 'chest_wood' || it.type === 'chest_boss') {
       it.opened = true;
       AUDIO.play('chest');
@@ -1340,7 +1347,7 @@
       if (world.isLobby) {
         const w = cloneWeapon(pickWeightedWeapon(DATA.LOOT_POOLS[0], 1));
         giveWeaponToPlayer(w);
-        showToast(`📦 起手寶箱獲得【${w.name}】，進地牢會直接保留！`, 2.6);
+        showToast(`起手寶箱獲得【${w.name}】，進地牢會直接保留！`, 2.6);
       } else if (it.type === 'chest_wood' && Math.random() < 0.45) {
         for (let k = 0; k < 4; k++) pickups.push({ kind: 'coin', x: it.x + (Math.random() - 0.5) * 30, y: it.y + (Math.random() - 0.5) * 30, val: 3 });
         for (let k = 0; k < 3; k++) pickups.push({ kind: 'energy', x: it.x + (Math.random() - 0.5) * 30, y: it.y + (Math.random() - 0.5) * 30, val: 10 });
@@ -1351,7 +1358,7 @@
         const wId = it.weaponId || pickWeightedWeapon(pool, tierBiome);
         const w = cloneWeapon(wId);
         pickups.push({ kind: 'weapon', x: it.x, y: it.y + 22, weapon: w });
-        showToast(`📦 寶箱掉落【${w.name}】！靠近按 F 裝備`);
+        showToast(`寶箱掉落【${w.name}】！靠近按 F 裝備`);
       }
     } else if (it.type === 'shop_item') {
       const price = it.cost || 15;
@@ -1361,14 +1368,14 @@
       AUDIO.play('buy');
       if (it.itemKind === 'hp_potion') {
         player.hp = Math.min(player.maxHp, player.hp + (it.heal || 3));
-        showToast('🧪 喝下生命藥水，回復生命！');
+        showToast('喝下生命藥水，回復生命！');
       } else if (it.itemKind === 'energy_potion') {
         player.energy = Math.min(player.maxEnergy, player.energy + (it.energy || 70));
-        showToast('⚡ 喝下能量藥水，回復能量！');
+        showToast('喝下能量藥水，回復能量！');
       } else if (it.itemKind === 'weapon') {
         const w = cloneWeapon(it.weaponId);
         giveWeaponToPlayer(w, it.x, it.y + 24);
-        showToast(`🛒 購買並裝備了【${w.name}】！`);
+        showToast(`購買並裝備了【${w.name}】！`);
       }
       updateHUD();
     } else if (it.type === 'statue') {
@@ -1378,7 +1385,7 @@
       it.used = true;
       player.statueBuff = it.statueId || (it.statue && it.statue.id) || 'berserker';
       AUDIO.play('skill');
-      showToast(`🗿 獲得【${it.label}】祝福！施放技能時觸發效果`, 2.6);
+      showToast(`獲得【${it.label}】祝福！施放技能時觸發效果`, 2.6);
       updateHUD();
     } else if (it.type === 'mercenary') {
       const price = it.cost || 24;
@@ -1387,7 +1394,7 @@
       it.hired = true;
       AUDIO.play('buy');
       allies.push({ x: it.x, y: it.y, r: 10, hp: 60, maxHp: 60, facing: 1, walkPhase: 0, atkCd: 0, isSummon: false, life: 9999 });
-      showToast('⚔️ 成功招募僱傭兵！他將與你並肩作戰！', 2.4);
+      showToast('成功招募僱傭兵！他將與你並肩作戰！', 2.4);
       updateHUD();
     } else if (it.type === 'reforge') {
       const price = it.cost || 15;
@@ -1399,7 +1406,7 @@
       const newW = cloneWeapon(pickWeightedWeapon(pool, tierBiome));
       player.weapons[player.weaponIdx] = newW;
       AUDIO.play('chest');
-      showToast(`🔥 重鑄成功！獲得全新武器【${newW.name}】！`, 2.5);
+      showToast(`重鑄成功！獲得全新武器【${newW.name}】！`, 2.5);
       updateHUD();
     } else if (it.type === 'portal') {
       AUDIO.play('portal');
@@ -1498,7 +1505,7 @@
     if (drink.effect.dmgReduce) player.dmgReduce += drink.effect.dmgReduce;
     if (drink.effect.fireRate) player.fireRateBonus += drink.effect.fireRate;
     if (drink.effect.crit) player.crit += drink.effect.crit;
-    if (toast) showToast(`${drink.icon} 喝下【${drink.name}】：${drink.desc}！`, 2.2);
+    if (toast) showToast(`喝下【${drink.name}】：${drink.desc}！`, 2.2);
     updateHUD();
   }
 
@@ -1570,7 +1577,9 @@
     if (dom.endKicker) {
       dom.endKicker.textContent = victory ? 'VICTORY · 魔法石奪回' : 'DEFEAT · 冒險中止';
     }
-    dom.endTitle.textContent = victory ? '🏆 通關成功！' : '💀 冒險倒下';
+    dom.endTitle.innerHTML = victory
+      ? `${UI_ICONS.svg('trophy', 36)}<span>通關成功！</span>`
+      : `${UI_ICONS.svg('skull', 36)}<span>冒險倒下</span>`;
     const stageName = (stage.biome === 3 && stage.level === 6)
       ? '3-6 魔法石聖殿'
       : `${stage.biome}-${stage.level} ${world && world.biome ? world.biome.name : ''}`;
@@ -1592,14 +1601,14 @@
       </div>
       <div class="end-kpi">
         <span class="end-kpi-label">本局藍幣</span>
-        <span class="end-kpi-val is-gems">+${earnedGems} 💎</span>
+        <span class="end-kpi-val is-gems">+${earnedGems} ${UI_ICONS.svg('gem', 20)}</span>
         <span class="end-kpi-note">${gemNote}</span>
       </div>
     `;
 
     if (dom.endMeta) {
       dom.endMeta.innerHTML = `
-        <span>英雄 <strong>${player.def.icon} ${player.def.name}</strong></span>
+        <span>英雄 <strong>${UI_ICONS.svg(player.def.icon, 16)} ${player.def.name}</strong></span>
         <span>耗時 <strong>${m}分 ${s}秒</strong></span>
       `;
     }
@@ -1609,22 +1618,22 @@
       if (dom.btnEndRevive) dom.btnEndRevive.style.display = 'none';
     } else {
       if (dom.endWalletBar) dom.endWalletBar.style.display = 'flex';
-      if (dom.endWalletVal) dom.endWalletVal.textContent = `${saveData.gems} 💎`;
+      if (dom.endWalletVal) dom.endWalletVal.innerHTML = `${saveData.gems} ${UI_ICONS.svg('gem', 16)}`;
       if (dom.btnEndRevive) {
         dom.btnEndRevive.style.display = 'inline-flex';
         const mainSpan = dom.btnEndRevive.querySelector('.btn-end-main');
         if (runStats.revived) {
           dom.btnEndRevive.disabled = true;
-          if (mainSpan) mainSpan.textContent = '💎 本局已復活過';
+          if (mainSpan) mainSpan.innerHTML = `${UI_ICONS.svg('revive', 20)}本局已復活過`;
           if (dom.btnEndReviveSub) dom.btnEndReviveSub.textContent = '每局僅限復活 1 次';
         } else if (saveData.gems < REVIVE_COST) {
           dom.btnEndRevive.disabled = true;
-          if (mainSpan) mainSpan.textContent = '💎 寶石復活';
-          if (dom.btnEndReviveSub) dom.btnEndReviveSub.textContent = `藍幣不足（差 ${REVIVE_COST - saveData.gems} 💎）`;
+          if (mainSpan) mainSpan.innerHTML = `${UI_ICONS.svg('revive', 20)}寶石復活`;
+          if (dom.btnEndReviveSub) dom.btnEndReviveSub.innerHTML = `藍幣不足（差 ${REVIVE_COST - saveData.gems} ${UI_ICONS.svg('gem', 12)}）`;
         } else {
           dom.btnEndRevive.disabled = false;
-          if (mainSpan) mainSpan.textContent = '💎 寶石復活';
-          if (dom.btnEndReviveSub) dom.btnEndReviveSub.textContent = `消耗 ${REVIVE_COST} 💎（本局限 1 次）`;
+          if (mainSpan) mainSpan.innerHTML = `${UI_ICONS.svg('revive', 20)}寶石復活`;
+          if (dom.btnEndReviveSub) dom.btnEndReviveSub.innerHTML = `消耗 ${REVIVE_COST} ${UI_ICONS.svg('gem', 12)}（本局限 1 次）`;
         }
       }
     }
@@ -1636,7 +1645,7 @@
   function revivePlayerWithGems() {
     if (gameState !== 'GAMEOVER' || !player) return;
     if (runStats.revived) { showToast('本局已使用過復活！'); return; }
-    if (saveData.gems < REVIVE_COST) { showToast(`藍幣不足！（需要 ${REVIVE_COST} 💎）`); return; }
+    if (saveData.gems < REVIVE_COST) { showToast(`藍幣不足！（需要 ${REVIVE_COST} 藍幣）`); return; }
 
     saveData.gems -= REVIVE_COST;
     runStats.revived = true;
@@ -1674,11 +1683,11 @@
     VFX.addShockwave(player.x, player.y, 175, '#fde047');
     VFX.addShockwave(player.x, player.y, 115, '#38bdf8');
     VFX.spawnParticles(player.x, player.y, '#fde047', 28, 220);
-    VFX.addFloatText(player.x, player.y - 34, '✨ 寶石復活！', '#fde047', true);
+    VFX.addFloatText(player.x, player.y - 34, '寶石復活！', '#fde047', true);
     addShake(10, 0.25);
     AUDIO.play('chest');
     AUDIO.play('shield_regen');
-    showToast(`💎 消耗 ${REVIVE_COST} 藍幣復活！狀態全滿並獲得無敵護佑`, 2.6);
+    showToast(`消耗 ${REVIVE_COST} 藍幣復活！狀態全滿並獲得無敵護佑`, 2.6);
 
     dom.endModal.classList.remove('open');
     gameState = 'PLAYING';
@@ -1699,14 +1708,14 @@
     const btnUpgrade = document.getElementById('btn-upgrade-hero');
     const btnClose = document.getElementById('btn-close-hero');
     if (isMidRun) {
-      if (titleEl) titleEl.textContent = '🛡️ 當前英雄與技能圖鑑';
+      if (titleEl) titleEl.innerHTML = `${UI_ICONS.svg('hero', 24)}當前英雄與技能圖鑑`;
       if (subEl) subEl.textContent = '地牢戰鬥中僅供檢視角色與技能說明（返回客廳後可切換或強化）';
       if (btnEnter) btnEnter.style.display = 'none';
       if (btnUpgrade) btnUpgrade.style.display = 'none';
       if (btnClose) btnClose.textContent = '返回暫停選單';
     } else {
-      if (titleEl) titleEl.textContent = '🏰 英雄選擇與鍛造強化';
-      if (subEl) subEl.textContent = '點擊切換出戰英雄，消耗藍幣 💎 永久強化生命、護盾、能量與冷卻';
+      if (titleEl) titleEl.innerHTML = `${UI_ICONS.svg('hero', 24)}英雄選擇與鍛造強化`;
+      if (subEl) subEl.innerHTML = `點擊切換出戰英雄，消耗藍幣 ${UI_ICONS.svg('gem', 14)} 永久強化生命、護盾、能量與冷卻`;
       if (btnEnter) btnEnter.style.display = '';
       if (btnUpgrade) btnUpgrade.style.display = '';
       if (btnClose) btnClose.textContent = '返回客廳';
@@ -1727,15 +1736,13 @@
       card.className = 'hero-card' + (activeId === h.id ? ' selected' : '');
       if (readOnly) card.style.cursor = 'default';
       card.innerHTML = `
-        <div class="hero-card-head">
-          <div class="hero-swatch" style="background:${h.color}">${h.icon}</div>
-          <div>
-            <div style="font-size:14px;font-weight:800">${h.name} <span style="font-size:11px;color:#facc15">Lv.${upg + 1}</span>${activeId === h.id && readOnly ? ' <span style="font-size:11px;color:#4ade80">(出戰中)</span>' : ''}</div>
-            <div style="font-size:10px;color:#94a3b8">${DATA.WEAPONS[h.starterWeapon].name}</div>
-          </div>
+        <div class="h-head">
+          <span class="h-name">${UI_ICONS.svg(h.icon, 20)}${h.name}${activeId === h.id && readOnly ? ' <span style="font-size:11px;color:#4ade80">(出戰中)</span>' : ''}</span>
+          <span class="h-lv">Lv.${upg + 1}</span>
         </div>
-        <div class="hero-stats"><span>❤️${maxHp}</span><span>🛡️${maxSh}</span><span>⚡${h.energy + upg * 20}</span><span>🎯${h.crit}%</span></div>
-        <div class="hero-skill"><b>${h.skillName}</b>：${h.skillDesc}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">${DATA.WEAPONS[h.starterWeapon].name}</div>
+        <div class="h-stats"><span class="h-stat-item">${UI_ICONS.svg('hp', 12)}${maxHp}</span><span class="h-stat-item">${UI_ICONS.svg('shield', 12)}${maxSh}</span><span class="h-stat-item">${UI_ICONS.svg('energy', 12)}${h.energy + upg * 20}</span><span class="h-stat-item">${UI_ICONS.svg('crit', 12)}${h.crit}%</span></div>
+        <div class="h-skill"><b>${h.skillName}</b>：${h.skillDesc}</div>
       `;
       if (!readOnly) {
         card.addEventListener('click', () => {
@@ -1748,7 +1755,7 @@
     const cur = getHeroUpgrade(saveData.selectedHero);
     const cost = 150 + cur * 100;
     const btnUpg = document.getElementById('btn-upgrade-hero');
-    if (btnUpg) btnUpg.textContent = cur >= 5 ? '✨ 當前英雄已滿級' : `⬆️ 升級當前英雄 (💎 ${cost})`;
+    if (btnUpg) btnUpg.innerHTML = cur >= 5 ? `${UI_ICONS.svg('star', 16)}當前英雄已滿級` : `${UI_ICONS.svg('upgrade', 16)}升級當前英雄 (${UI_ICONS.svg('gem', 14)} ${cost})`;
   }
 
   function openDrinkModal() {
@@ -1758,10 +1765,10 @@
       const card = document.createElement('div');
       card.className = 'drink-card' + (owned ? ' owned' : '');
       card.innerHTML = `
-        <div style="font-size:28px;margin-bottom:4px">${dr.icon}</div>
-        <div style="font-size:14px;font-weight:800;color:#fef08a">${dr.name}</div>
-        <div style="font-size:11px;color:#cbd5e1;margin:4px 0">${dr.desc}</div>
-        <div style="font-size:12px;font-weight:800;color:${owned ? '#4ade80' : '#facc15'}">${owned ? '已飲用' : `🪙 ${dr.price} 金幣`}</div>
+        <div class="d-icon">${UI_ICONS.svg(dr.icon, 28)}</div>
+        <div class="d-name">${dr.name}</div>
+        <div class="d-desc">${dr.desc}</div>
+        <div class="d-price" style="color:${owned ? '#4ade80' : '#fef08a'}">${owned ? '已飲用' : `${UI_ICONS.svg('coin', 14)}${dr.price} 金幣`}</div>
       `;
       card.addEventListener('click', () => {
         if (owned) return;
@@ -1785,7 +1792,7 @@
     for (const b of avail) {
       const card = document.createElement('div');
       card.className = 'buff-card';
-      card.innerHTML = `<div class="buff-card-icon">${b.icon}</div><div class="buff-card-name">${b.name}</div><div class="buff-card-desc">${b.desc}</div>`;
+      card.innerHTML = `<div class="buff-badge-ring"><span class="buff-icon">${UI_ICONS.svg(b.icon, 36)}</span></div><div class="buff-name">${b.name}</div><div class="buff-desc">${b.desc}</div><div class="buff-pick-tag">▸ 選擇此天賦</div>`;
       card.addEventListener('click', () => {
         player.buffs.push(b.id);
         if (b.id === 'max_hp') { player.maxHp += 4; player.hp += 4; }
@@ -2429,7 +2436,7 @@
           b.crystalShield = enraged ? 1.85 : 2.15;
           AUDIO.play('boss_shield');
           VFX.addShockwave(b.x, b.y, 68, '#38bdf8');
-          showToast('⚠️ 水晶巨蟹舉起晶體護盾！停火避免替它回血', 1.7);
+          showToast('水晶巨蟹舉起晶體護盾！停火避免替它回血', 1.7);
         } else if (b.patternIdx === 1) {
           // 360° Ice crystal burst
           const n = enraged ? 18 : 14;
@@ -2901,7 +2908,7 @@
         ctx.strokeText(nm, it.x, it.y - 21);
         ctx.fillStyle = col;
         ctx.fillText(nm, it.x, it.y - 21);
-        const priceTxt = `🪙 ${it.cost}`;
+        const priceTxt = `${it.cost}G`;
         ctx.strokeText(priceTxt, it.x, it.y + 27);
         ctx.fillStyle = '#facc15';
         ctx.fillText(priceTxt, it.x, it.y + 27);
@@ -2909,7 +2916,7 @@
       } else if (it.type === 'trader' || it.type === 'mercenary') {
         SPRITES.drawMercenary(ctx, it.x, it.y, 1, globalTime * 3);
         ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(it.type === 'trader' ? '地牢商人' : `僱傭兵 🪙${it.cost}`, it.x, it.y - 20);
+        ctx.fillText(it.type === 'trader' ? '地牢商人' : `僱傭兵 ${it.cost}G`, it.x, it.y - 20);
       } else {
         const st = it.opened || it.used ? 'open' : 'closed';
         const propKey = it.type === 'trash_can' ? 'trash' : (it.type === 'reforge' ? 'forge' : it.type);
@@ -3571,12 +3578,12 @@
       start:    { fill: '#1d4ed8', border: '#93c5fd', icon: 'S',  iconCol: '#eff6ff' },
       combat:   { fill: '#334155', border: '#94a3b8', icon: '',   iconCol: '#f8fafc' },
       cleared:  { fill: '#1e293b', border: '#64748b', icon: '✓',  iconCol: '#86efac' },
-      treasure: { fill: '#b45309', border: '#fcd34d', icon: '👑', iconCol: '#fef3c7' },
+      treasure: { fill: '#b45309', border: '#fcd34d', icon: '★',  iconCol: '#fef3c7' },
       shop:     { fill: '#0f766e', border: '#5eead4', icon: '$',  iconCol: '#ccfbf1' },
       special:  { fill: '#6d28d9', border: '#c4b5fd', icon: '!',  iconCol: '#ede9fe' },
-      boss:     { fill: '#991b1b', border: '#fca5a5', icon: '☠',  iconCol: '#fee2e2' },
+      boss:     { fill: '#991b1b', border: '#fca5a5', icon: 'B',  iconCol: '#fee2e2' },
       portal:   { fill: '#0891b2', border: '#67e8f9', icon: '◎',  iconCol: '#ecfeff' },
-      sanctuary:{ fill: '#0284c7', border: '#fde047', icon: '💎', iconCol: '#fef08a' }
+      sanctuary:{ fill: '#0284c7', border: '#fde047', icon: '◆',  iconCol: '#fef08a' }
     };
 
     const pulse = 0.5 + 0.5 * Math.sin(globalTime * 7.5);
@@ -3680,7 +3687,7 @@
       if (dom.w0Icon) SPRITES.drawWeaponToCanvas(dom.w0Icon, w0 || null);
       if (w0) {
         dom.w0Name.textContent = w0.name; dom.w0Name.style.color = DATA.RARITY_COLOR[w0.rarity] || '#fff';
-        dom.w0Dmg.textContent = `傷 ${w0.dmg}`; dom.w0En.textContent = `⚡${w0.energy}`;
+        dom.w0Dmg.textContent = `傷 ${w0.dmg}`; dom.w0En.innerHTML = `${UI_ICONS.svg('energy', 12)}${w0.energy}`;
       }
     }
     if (hudCache.w1Id !== w1Id) {
@@ -3688,7 +3695,7 @@
       if (dom.w1Icon) SPRITES.drawWeaponToCanvas(dom.w1Icon, w1 || null);
       if (w1) {
         dom.w1Name.textContent = w1.name; dom.w1Name.style.color = DATA.RARITY_COLOR[w1.rarity] || '#fff';
-        dom.w1Dmg.textContent = `傷 ${w1.dmg}`; dom.w1En.textContent = `⚡${w1.energy}`;
+        dom.w1Dmg.textContent = `傷 ${w1.dmg}`; dom.w1En.innerHTML = `${UI_ICONS.svg('energy', 12)}${w1.energy}`;
       } else {
         dom.w1Name.textContent = '空欄位'; dom.w1Name.style.color = '#64748b';
         dom.w1Dmg.textContent = '-'; dom.w1En.textContent = '-';
@@ -3704,10 +3711,10 @@
       const pills = [];
       for (const id of player.buffs) {
         const b = DATA.BUFFS.find(x => x.id === id);
-        if (b) pills.push(`<span class="buff-pill" title="${b.name}">${b.icon}</span>`);
+        if (b) pills.push(`<span class="buff-pill" title="${b.name}">${UI_ICONS.svg(b.icon, 16)}</span>`);
       }
-      for (const dr of player.drinks) pills.push(`<span class="buff-pill" title="${dr.name}">${dr.icon}</span>`);
-      if (player.statueBuff) pills.push(`<span class="buff-pill" title="雕像祝福">🗿</span>`);
+      for (const dr of player.drinks) pills.push(`<span class="buff-pill" title="${dr.name}">${UI_ICONS.svg(dr.icon, 16)}</span>`);
+      if (player.statueBuff) pills.push(`<span class="buff-pill" title="雕像祝福">${UI_ICONS.svg('statue', 16)}</span>`);
       dom.buffsRow.innerHTML = pills.join('');
     }
   }
@@ -3752,20 +3759,26 @@
   }
 
   function updateCameraZoom() {
+    const cw = Math.max(320, canvas.width || window.innerWidth || 1280);
+    const ch = Math.max(240, canvas.height || window.innerHeight || 720);
     if (gameState === 'LOBBY' && world && world.isLobby) {
-      // Fit the entire 640x416 Living Room cleanly inside the screen with breathing room for dead-zone edge panning
-      cam.zoom = Math.min(canvas.width / (world.width + 32), canvas.height / (world.height + 56));
+      // Fit the entire 640x416 Living Room cleanly inside the screen with breathing room
+      const z = Math.min(cw / (world.width + 32), ch / (world.height + 56));
+      cam.zoom = Number.isFinite(z) && z > 0 ? Math.max(0.6, z) : 1.5;
       cam.x = world.width * 0.5;
       cam.y = world.height * 0.5;
     } else {
-      cam.zoom = clamp(Math.min(canvas.width / 660, canvas.height / 480), 0.85, 1.65);
+      const z = clamp(Math.min(cw / 660, ch / 480), 0.85, 1.65);
+      cam.zoom = Number.isFinite(z) ? z : 1.1;
     }
   }
 
   function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(320, Math.floor(rect.width));
-    canvas.height = Math.max(240, Math.floor(rect.height));
+    const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : null;
+    const rw = rect && rect.width >= 100 ? rect.width : (window.innerWidth || 1280);
+    const rh = rect && rect.height >= 100 ? rect.height : (window.innerHeight || 720);
+    canvas.width = Math.max(320, Math.floor(rw));
+    canvas.height = Math.max(240, Math.floor(rh));
     updateCameraZoom();
   }
   window.addEventListener('resize', resizeCanvas);
@@ -3863,7 +3876,7 @@
     const cur = getHeroUpgrade(id);
     if (cur >= 5) { showToast('已達最高強化等級！'); return; }
     const cost = 150 + cur * 100;
-    if (saveData.gems < cost) { showToast(`藍幣不足！(需要 ${cost} 💎)`); return; }
+    if (saveData.gems < cost) { showToast(`藍幣不足！(需要 ${cost} 藍幣)`); return; }
     saveData.gems -= cost;
     saveData.upgrades[id] = cur + 1;
     persistSave();
@@ -3886,7 +3899,7 @@
     const cur = getHeroUpgrade(id);
     if (cur >= 5) { showToast('已達最高強化等級！'); return; }
     const cost = 150 + cur * 100;
-    if (saveData.gems < cost) { showToast(`藍幣不足！(需要 ${cost} 💎)`); return; }
+    if (saveData.gems < cost) { showToast(`藍幣不足！(需要 ${cost} 藍幣)`); return; }
     saveData.gems -= cost;
     saveData.upgrades[id] = cur + 1;
     persistSave();
@@ -3901,9 +3914,9 @@
   dom.wSlot1.addEventListener('click', () => { if (player && player.weapons[1] && player.weaponIdx !== 1) { player.weaponIdx = 1; showOverheadWeaponName(player.weapons[1]); updateHUD(); } });
   dom.skillBtn.addEventListener('click', () => triggerSkill());
   dom.interactBtn.addEventListener('click', () => executeInteract());
-  document.getElementById('btn-autoaim').addEventListener('click', (e) => { autoAim = !autoAim; e.target.textContent = autoAim ? '🎯' : '✖️'; e.target.style.opacity = autoAim ? '1' : '0.55'; });
-  document.getElementById('btn-mute').addEventListener('click', (e) => { AUDIO.toggleMute(); e.target.textContent = AUDIO.muted ? '🔇' : '🔊'; });
-  document.getElementById('btn-bgm').addEventListener('click', (e) => { AUDIO.toggleBgm(); e.target.textContent = AUDIO.bgmMuted ? '🔕' : '🎵'; });
+  document.getElementById('btn-autoaim').addEventListener('click', (e) => { autoAim = !autoAim; const btn = e.currentTarget; btn.innerHTML = UI_ICONS.svg(autoAim ? 'autoaim' : 'aim_off', 18); btn.classList.toggle('off', !autoAim); });
+  document.getElementById('btn-mute').addEventListener('click', (e) => { AUDIO.toggleMute(); const btn = e.currentTarget; btn.innerHTML = UI_ICONS.svg(AUDIO.muted ? 'sfx_off' : 'sfx_on', 18); btn.classList.toggle('off', AUDIO.muted); });
+  document.getElementById('btn-bgm').addEventListener('click', (e) => { AUDIO.toggleBgm(); const btn = e.currentTarget; btn.innerHTML = UI_ICONS.svg(AUDIO.bgmMuted ? 'bgm_off' : 'bgm', 18); btn.classList.toggle('off', AUDIO.bgmMuted); });
   document.getElementById('btn-touch-toggle').addEventListener('click', () => dom.touchWrap.classList.toggle('active'));
   document.getElementById('btn-pause').addEventListener('click', () => {
     if (gameState === 'PLAYING' || gameState === 'LOBBY') {
@@ -3950,14 +3963,18 @@
   document.getElementById('t-switch').addEventListener('touchstart', (e) => { e.preventDefault(); switchWeapon(); }, { passive: false });
   document.getElementById('t-interact').addEventListener('touchstart', (e) => { e.preventDefault(); executeInteract(); }, { passive: false });
 
-  // Main Loop
+  // Main Loop (resilient rAF scheduling so a transient error can never freeze the canvas black)
   let lastTs = 0, rafId = null;
   function loop(ts) {
+    rafId = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
     lastTs = ts;
-    update(dt);
-    render();
-    rafId = requestAnimationFrame(loop);
+    try {
+      update(dt);
+      render();
+    } catch (err) {
+      console.error('[SK loop error]', err);
+    }
   }
 
   SK.ENGINE = {
@@ -3966,17 +3983,27 @@
     loadStage,
     openBuffModal,
     openHeroCardPopup,
+    openPauseMenu,
+    closePauseMenu,
     endRun,
     revivePlayerWithGems,
     getState: () => ({ gameState, lobbySelected, stage, world, player, cam, runStats, saveData })
   };
 
-  window.onload = () => {
+  function bootGame() {
+    UI_ICONS.mountAll(document);
     SPRITES.init();
     resizeCanvas();
-    dom.gemsVal.textContent = saveData.gems;
+    if (dom.gemsVal) dom.gemsVal.textContent = saveData.gems;
     if (rafId) cancelAnimationFrame(rafId);
     lastTs = performance.now();
     rafId = requestAnimationFrame(loop);
-  };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootGame);
+  } else {
+    bootGame();
+  }
+  window.addEventListener('load', resizeCanvas);
 })();
