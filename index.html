@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>元氣騎士 Soul Knight — 完整像素重製版</title>
-<link rel="stylesheet" href="css/styles.css?v=2.5.0">
+<link rel="stylesheet" href="css/styles.css?v=2.6.0">
 </head>
 <body>
 <div id="game-wrap">
@@ -157,7 +157,7 @@
         <button id="btn-start-lobby" class="btn-title-start">⚔️ 開始遊戲</button>
       </div>
     </div>
-    <div class="title-version">v2.5.0</div>
+    <div class="title-version">v2.6.0</div>
   </div>
 
   <!-- Hero Roster Modal -->
@@ -245,15 +245,26 @@
     </div>
   </div>
 
-  <!-- End Run Summary Modal -->
+  <!-- End Run Summary Modal (Spacious Pixel-Arcade Layout + Gem Revive) -->
   <div id="end-modal" class="overlay">
-    <div class="modal" style="max-width:480px;text-align:center;">
-      <div class="modal-title" id="end-title">🏆 通關成功！</div>
-      <div class="modal-sub" id="end-sub">魔法石的光芒再次照耀了地牢世界！</div>
-      <div id="end-stats" class="summary-grid"></div>
-      <div class="modal-actions" style="margin-top:8px;">
-        <button id="btn-end-lobby" class="btn-primary">🏰 返回客廳</button>
-        <button id="btn-end-retry" class="btn-secondary">🔄 再次挑戰 1-1</button>
+    <div class="end-panel" id="end-panel" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div class="end-banner">
+        <div class="end-kicker" id="end-kicker">RUN COMPLETE</div>
+        <h2 class="end-title" id="end-title">🏆 通關成功！</h2>
+        <p class="end-sub" id="end-sub">魔法石的光芒再次照耀了地牢世界！</p>
+      </div>
+      <div id="end-stats" class="end-kpis"></div>
+      <div id="end-meta" class="end-meta"></div>
+      <div id="end-wallet-bar" class="end-wallet-bar" style="display:none">
+        <span class="end-wallet-label">目前持有藍幣</span>
+        <span class="end-wallet-val" id="end-wallet-val">0 💎</span>
+      </div>
+      <div class="end-actions">
+        <button id="btn-end-revive" class="btn-end-revive" type="button" style="display:none">
+          <span class="btn-end-main">💎 寶石復活</span>
+          <span class="btn-end-cost" id="btn-end-revive-sub">消耗 200 💎</span>
+        </button>
+        <button id="btn-end-lobby" class="btn-end-lobby" type="button">🏰 返回客廳</button>
       </div>
     </div>
   </div>

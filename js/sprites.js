@@ -3720,9 +3720,6 @@
     const T = getTileSize();
     const bk = normalizeBiome(biome);
 
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-
     // Lobby ornate red tavern carpet in the central lounge area
     if (bk === 'lobby' && tx >= 5 && tx <= 14 && ty >= 5 && ty <= 10) {
       ctx.drawImage(TILES.floors.carpet, wx, wy, T, T);
@@ -3733,14 +3730,12 @@
       if (ty === 10) ctx.fillRect(wx, wy + T - b, T, b);
       if (tx === 5) ctx.fillRect(wx, wy, b, T);
       if (tx === 14) ctx.fillRect(wx + T - b, wy, b, T);
-      ctx.restore();
       return;
     }
 
     const variants = TILES.floors[bk] || TILES.floors['1'];
     const idx = hash2D(tx || 0, ty || 0, 17) % variants.length;
     ctx.drawImage(variants[idx], wx, wy, T, T);
-    ctx.restore();
   }
 
   function drawWallTile(ctx, biome, wx, wy, hasFloorBelow) {
@@ -3748,21 +3743,18 @@
     const T = getTileSize();
     const bk = normalizeBiome(biome);
 
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
     if (hasFloorBelow) {
       ctx.drawImage(TILES.wallsFront[bk] || TILES.wallsFront['1'], wx, wy, T, T);
-      // Subtle 2.5D drop shadow onto the floor tile immediately below
+      // Crisp 2-step pixel-art drop shadow (zero per-tile gradient allocation)
       const shH = Math.max(4, Math.round(T * 0.22));
-      const grad = ctx.createLinearGradient(wx, wy + T, wx, wy + T + shH);
-      grad.addColorStop(0, 'rgba(8, 12, 22, 0.42)');
-      grad.addColorStop(1, 'rgba(8, 12, 22, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(wx, wy + T, T, shH);
+      const halfSh = Math.max(2, Math.round(shH * 0.5));
+      ctx.fillStyle = 'rgba(8, 12, 22, 0.34)';
+      ctx.fillRect(wx, wy + T, T, halfSh);
+      ctx.fillStyle = 'rgba(8, 12, 22, 0.14)';
+      ctx.fillRect(wx, wy + T + halfSh, T, shH - halfSh);
     } else {
       ctx.drawImage(TILES.wallsTop[bk] || TILES.wallsTop['1'], wx, wy, T, T);
     }
-    ctx.restore();
   }
 
   function drawDoorTile(ctx, biome, wx, wy, locked) {

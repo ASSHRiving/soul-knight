@@ -428,11 +428,20 @@
         this.ctx.resume().catch(function () {});
       }
 
-      // Light anti-spam throttle for high-frequency combat events
+      // Anti-spam throttle & global voice rate limiter to prevent Web Audio node storms
       const nowMs = performance.now();
-      const throttleMs = (type === 'gatling' || type === 'hit' || type === 'coin' || type === 'energy') ? 28 : 16;
+      const throttleMs =
+        (type === 'hit' || type === 'crit' || type === 'shield_block') ? 45 :
+        (type === 'explosion' || type === 'lightning' || type === 'freeze') ? 55 :
+        (type === 'gatling' || type === 'coin' || type === 'energy') ? 38 : 22;
       const prev = this._lastPlayTime[type] || 0;
       if (nowMs - prev < throttleMs) return;
+      if (!this._windowStart || nowMs - this._windowStart > 60) {
+        this._windowStart = nowMs;
+        this._windowCount = 0;
+      }
+      if (this._windowCount >= 5) return;
+      this._windowCount++;
       this._lastPlayTime[type] = nowMs;
 
       const jitter = 0.95 + Math.random() * 0.10;
@@ -760,15 +769,15 @@
   // 2. VFX / JUICE SYSTEM (Particles, Bouncing Shells, Slashes, Lasers, etc.)
   // =========================================================================
   const CAPS = {
-    particles: 560,
-    shells: 90,
-    floatTexts: 80,
-    slashes: 40,
-    lasers: 30,
-    shockwaves: 36,
-    afterimages: 40,
-    lightnings: 40,
-    decals: 60,
+    particles: 220,
+    shells: 45,
+    floatTexts: 36,
+    slashes: 20,
+    lasers: 16,
+    shockwaves: 18,
+    afterimages: 20,
+    lightnings: 18,
+    decals: 28,
   };
 
   const HERO_PALETTE_FALLBACK = {
@@ -802,7 +811,9 @@
 
   function pushCapped(arr, item, max) {
     if (arr.length >= max) {
-      arr.shift();
+      arr[0] = arr[arr.length - 1];
+      arr[arr.length - 1] = item;
+      return;
     }
     arr.push(item);
   }
@@ -1150,15 +1161,16 @@
             ctx.ellipse(0, 0, dc.radius * 1.05, dc.radius * 0.72, 0, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            // scorch
-            const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, dc.radius);
-            grad.addColorStop(0, 'rgba(15, 23, 42, 0.68)');
-            grad.addColorStop(0.6, 'rgba(30, 20, 15, 0.38)');
-            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.globalAlpha = fade;
-            ctx.fillStyle = grad;
+            // scorch (two concentric fills — zero per-frame gradient allocation)
+            ctx.globalAlpha = fade * 0.36;
+            ctx.fillStyle = '#1e140f';
             ctx.beginPath();
             ctx.arc(0, 0, dc.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = fade * 0.58;
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(0, 0, dc.radius * 0.58, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
